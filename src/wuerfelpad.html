@@ -157,6 +157,10 @@
   .tile.gsc .tname{ text-shadow:0 0 10px #39E0CE; }
   .tile.doppelt .tname{ text-shadow:0 0 10px #F252B0; }
   .tile.dreimal .tname{ text-shadow:0 0 10px #F0C23E; }
+  .tile.mordoku-fam{ background:linear-gradient(160deg,#2A1F30,#100C15); color:#EFE6D6; }
+  .tile.mordoku-fam .tname{ font-family:'Special Elite','Courier New',monospace; font-weight:400; font-size:1.2rem; letter-spacing:0.06em; }
+  .tile.mordoku-fam .tname b{ color:#E2574C; font-weight:400; }
+  .tile.mordoku-fam .ticon{ margin-top:auto; display:block; }
 
   /* ---------- Setup ---------- */
   .setup{ max-width:520px; margin:0 auto; padding:22px 18px 40px; }
@@ -859,6 +863,15 @@
       });
       tileGrid.appendChild(tile);
     });
+    // Mordoku: eigenes Spiel auf einer eigenen Seite (mit Profilauswahl)
+    var mt = document.createElement('a');
+    mt.className = 'tile mordoku-fam';
+    mt.href = 'mordoku.html';
+    mt.style.textDecoration = 'none';
+    mt.innerHTML = '<div class="tname">MOR<b>D</b>OKU</div>' +
+      '<div class="tsub">Logikrätsel · Mordfall</div>' +
+      '<svg class="ticon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g fill="none" stroke="#EFE6D6" stroke-opacity=".5"><rect x="1" y="1" width="24" height="24" rx="2"/><path d="M9 1v24M17 1v24M1 9h24M1 17h24"/></g><circle cx="13" cy="13" r="3" fill="#E2574C"/></svg>';
+    tileGrid.appendChild(mt);
   }
 
   // ---------- Setup ----------
