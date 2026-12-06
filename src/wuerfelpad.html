@@ -408,6 +408,51 @@
   .drawer-close{ width:100%; margin-top:16px; padding:13px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--ink); font-size:0.95rem; cursor:pointer; }
 
   .hidden{ display:none !important; }
+
+  /* ---------- Startbildschirm (neu) ---------- */
+  body.on-picker header.app-top{ display:none; }
+  body.on-picker{ background:var(--sp-bg); }
+  :root{ --sp-bg:#F3F4F0; --sp-card-line:rgba(20,24,22,0.08); --sp-shadow:0 1px 2px rgba(20,24,22,0.06), 0 8px 24px rgba(20,24,22,0.08); }
+  @media (prefers-color-scheme: dark){ :root{ --sp-bg:#0F1311; --sp-card-line:rgba(255,255,255,0.08); --sp-shadow:0 1px 2px rgba(0,0,0,0.4), 0 10px 28px rgba(0,0,0,0.35); } }
+  :root[data-theme="dark"]{ --sp-bg:#0F1311; --sp-card-line:rgba(255,255,255,0.08); --sp-shadow:0 1px 2px rgba(0,0,0,0.4), 0 10px 28px rgba(0,0,0,0.35); }
+  :root[data-theme="light"]{ --sp-bg:#F3F4F0; --sp-card-line:rgba(20,24,22,0.08); --sp-shadow:0 1px 2px rgba(20,24,22,0.06), 0 8px 24px rgba(20,24,22,0.08); }
+  .sp{ max-width:760px; margin:0 auto; padding:calc(22px + env(safe-area-inset-top, 0px)) 18px 24px; }
+  .sp-hello{ font-size:0.8rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); margin:8px 0 6px; }
+  .sp-title{ font-size:clamp(2rem, 8vw, 2.6rem); line-height:1.05; font-weight:800; letter-spacing:-0.035em; margin:0; color:var(--ink); }
+  .sp-lead{ color:var(--ink-soft); font-size:0.98rem; margin:8px 0 0; }
+  .sp-sec{ display:flex; align-items:baseline; justify-content:space-between; margin:30px 2px 12px; }
+  .sp-sec h2{ font-size:1.02rem; font-weight:700; letter-spacing:-0.01em; margin:0; color:var(--ink); }
+  .sp-sec span{ font-size:0.8rem; color:var(--ink-soft); }
+  .sp-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+  @media (min-width:620px){ .sp-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; } }
+  .sp-card{
+    position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:3px;
+    min-height:150px; padding:14px 14px 13px; border:1px solid var(--sp-card-line); border-radius:22px; text-align:left;
+    cursor:pointer; text-decoration:none; color:inherit; box-shadow:var(--sp-shadow);
+    transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s; -webkit-user-select:none; user-select:none; touch-action:manipulation;
+  }
+  .sp-card:active{ transform:scale(0.975); }
+  @media (hover:hover){ .sp-card:hover{ transform:translateY(-2px); } }
+  .sp-card:focus-visible{ outline:3px solid #4C8DFF; outline-offset:3px; }
+  .sp-art{ position:absolute; top:12px; left:14px; right:14px; height:66px; display:flex; align-items:center; }
+  .sp-name{ position:relative; font-size:1.02rem; font-weight:700; line-height:1.2; letter-spacing:-0.01em; }
+  .sp-meta{ position:relative; font-size:0.76rem; opacity:0.68; }
+  .sp-card.k-green{ background:radial-gradient(120% 90% at 85% 0%, #2E6B52 0%, #1A4232 55%, #12301F 100%); color:#F6F3EC; border-color:transparent; }
+  .sp-card.k-extreme{ background:radial-gradient(120% 90% at 85% 0%, #3A5E3F 0%, #1C3A2B 55%, #0F2419 100%); color:#F6F3EC; border-color:transparent; }
+  .sp-card.k-qwixx{ background:#FFFFFF; color:#1B2420; }
+  .sp-card.k-clever{ background:radial-gradient(120% 100% at 80% 0%, #23252D 0%, #0C0D11 70%); color:#F4F2EA; border-color:rgba(255,255,255,0.06); }
+  .sp-card.k-clever .sp-name{ text-transform:uppercase; letter-spacing:0.04em; font-weight:800; font-size:0.9rem; text-shadow:0 0 12px var(--glow); }
+  .sp-feature{
+    grid-column:1 / -1; min-height:176px; flex-direction:row; align-items:stretch; justify-content:space-between; gap:12px;
+    background:radial-gradient(120% 120% at 100% 0%, #3A2442 0%, #1B1220 55%, #0E0A12 100%); color:#EFE6D6; border-color:transparent; padding:18px;
+  }
+  .sp-feature .sp-txt{ display:flex; flex-direction:column; justify-content:flex-end; gap:4px; min-width:0; }
+  .sp-badge{ align-self:flex-start; font-size:0.68rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; background:#E2574C; color:#fff; padding:3px 8px; border-radius:99px; margin-bottom:auto; }
+  .sp-logo{ font-family:'Special Elite','Courier New',ui-monospace,monospace; font-size:1.7rem; letter-spacing:0.06em; line-height:1; font-weight:400; }
+  .sp-logo b{ color:#E2574C; font-weight:400; }
+  .sp-feature .sp-meta{ font-size:0.82rem; opacity:0.75; }
+  .sp-feature .sp-plan{ flex:0 0 auto; width:min(42%, 168px); align-self:center; filter:drop-shadow(0 8px 16px rgba(0,0,0,0.45)); transform:rotate(3deg); }
+  .sp-foot{ text-align:center; font-size:0.76rem; color:var(--ink-soft); margin:30px 0 0; opacity:0.85; }
 </style>
 
 <div class="toast" id="toast"></div>
@@ -420,10 +465,15 @@
   <div class="player-tabs hidden" id="playerTabs"></div>
 </header>
 
-<div id="pickerView" class="picker">
-  <h1>Welches Spiel?</h1>
-  <p class="sub">Wählt ein Spiel, dann könnt ihr direkt loslegen.</p>
-  <div class="tile-grid" id="tileGrid"></div>
+<div id="pickerView" class="sp">
+  <p class="sp-hello" id="spHello">Hallo</p>
+  <h1 class="sp-title">Spielesammlung</h1>
+  <p class="sp-lead">Was spielen wir heute?</p>
+  <div class="sp-sec"><h2>Würfelspiele</h2><span id="spDiceCount"></span></div>
+  <div class="sp-grid" id="tileGrid"></div>
+  <div class="sp-sec"><h2>Rätsel</h2><span>1 Spiel</span></div>
+  <div class="sp-grid" id="puzzleGrid"></div>
+  <p class="sp-foot">Spielstände bleiben auf diesem Gerät gespeichert.</p>
 </div>
 
 <div id="setupView" class="setup hidden">
@@ -843,18 +893,67 @@
   }
 
   // ---------- Picker ----------
+  function spDie(face, x, y, rot, fill, pip){
+    var s = 30, pad = 7.5, step = (s - 2*pad)/2, dots = (PIP_LAYOUTS[face]||[]).map(function(i){
+      return '<circle cx="'+(pad + (i%3)*step)+'" cy="'+(pad + Math.floor(i/3)*step)+'" r="2.6" fill="'+pip+'"/>'; }).join('');
+    return '<g transform="translate('+x+' '+y+') rotate('+rot+' 15 15)"><rect width="30" height="30" rx="7" fill="'+fill+'"/>' +
+      '<rect width="30" height="30" rx="7" fill="url(#spShine)"/>' + dots + '</g>';
+  }
+  var SP_DEFS = '<defs><linearGradient id="spShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>';
+  function spArt(key, def){
+    if(key==='kniffel') return '<svg width="96" height="62" viewBox="0 0 96 62" aria-hidden="true">'+SP_DEFS+spDie(5,4,18,-12,'#F6F3EC','#1A4232')+spDie(3,40,8,9,'#F6F3EC','#1A4232')+'</svg>';
+    if(key==='extrem') return '<svg width="110" height="62" viewBox="0 0 110 62" aria-hidden="true">'+SP_DEFS+spDie(6,2,20,-14,'#F6F3EC','#1C3A2B')+spDie(2,36,6,6,'#D9B65C','#1C3A2B')+spDie(4,70,22,16,'#F6F3EC','#1C3A2B')+'</svg>';
+    if(def.family==='qwixx'){
+      var rows = def.rows.map(function(r, i){
+        var y = 4 + i*15, cells = '';
+        for(var c=0;c<6;c++){
+          var x = 2 + c*17, crossed = [[0,2,3],[1,4],[0,1],[3]][i].indexOf(c) >= 0;
+          cells += '<rect x="'+x+'" y="'+y+'" width="14" height="12" rx="3" fill="'+r.color+'" fill-opacity="'+(crossed?1:0.18)+'"/>';
+          if(crossed) cells += '<path d="M'+(x+4)+' '+(y+3)+'l6 6M'+(x+10)+' '+(y+3)+'l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>';
+        }
+        return cells;
+      }).join('');
+      return '<svg width="104" height="64" viewBox="0 0 104 64" aria-hidden="true">'+rows+'</svg>';
+    }
+    if(def.family==='clever'){
+      var cols = def.sections.slice(0,5).map(function(s){ return s.color; }), out = '';
+      var pos = [[0,26],[20,8],[40,30],[60,10],[80,28]];
+      cols.forEach(function(c, i){
+        out += '<rect x="'+pos[i][0]+'" y="'+pos[i][1]+'" width="22" height="22" rx="6" fill="none" stroke="'+c+'" stroke-width="2.4"/>' +
+               '<circle cx="'+(pos[i][0]+11)+'" cy="'+(pos[i][1]+11)+'" r="3.4" fill="'+c+'"/>';
+      });
+      return '<svg width="104" height="62" viewBox="0 0 104 62" aria-hidden="true" style="filter:drop-shadow(0 0 6px rgba(255,255,255,0.12))">'+out+'</svg>';
+    }
+    return '';
+  }
+  var SP_GLOW = { gsc:'#39E0CE', doppelt:'#F252B0', dreimal:'#F0C23E' };
+  function spPlan(){
+    var g = '<rect x="2" y="2" width="116" height="116" rx="3" fill="#F7F0E1"/>' +
+      '<rect x="6" y="6" width="62" height="58" fill="#D9B98A"/><rect x="68" y="6" width="46" height="58" fill="#E8E2D4"/><rect x="6" y="64" width="108" height="50" fill="#9CC27E"/>' +
+      '<g stroke="#2B2118" stroke-opacity=".08">';
+    for(var i=1;i<6;i++){ g += '<path d="M'+(6+i*21.6)+' 6v108M6 '+(6+i*21.6)+'h108"/>'; }
+    g += '</g><g fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="square"><path d="M4 4h112v112H4z"/><path d="M68 4v26M68 44v20M4 64h40M58 64h58"/></g>' +
+      '<rect x="12" y="12" width="14" height="30" rx="3" fill="#3D5A8A"/><rect x="34" y="30" width="20" height="16" rx="3" fill="#8A5A2B"/><rect x="78" y="12" width="14" height="14" rx="2" fill="#6B6B6B"/>' +
+      '<rect x="24" y="84" width="44" height="9" rx="3" fill="#8A5A2B"/><circle cx="98" cy="98" r="10" fill="#4E8A3A"/>' +
+      '<circle cx="44" cy="20" r="6.5" fill="#2E5FA8" stroke="#fff" stroke-width="2"/><circle cx="96" cy="44" r="6.5" fill="#2F8A5B" stroke="#fff" stroke-width="2"/>' +
+      '<circle cx="18" cy="100" r="6.5" fill="#B5651D" stroke="#fff" stroke-width="2"/><circle cx="80" cy="78" r="6.5" fill="#A3201C" stroke="#fff" stroke-width="2"/>';
+    return '<svg class="sp-plan" viewBox="0 0 120 120" aria-hidden="true">'+g+'</svg>';
+  }
   function renderPicker(){
+    var hr = new Date().getHours();
+    document.getElementById('spHello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Guten Tag' : 'Guten Abend';
+    document.getElementById('spDiceCount').textContent = GAME_ORDER.length + ' Spiele';
     tileGrid.innerHTML = '';
     GAME_ORDER.forEach(function(key){
       var def = GAMES[key];
       var tile = document.createElement('button');
-      tile.className = 'tile ' + def.tileFam;
-      var icon = '';
-      if(def.family==='kniffel') icon = pipSVG(def.diceCount===6?6:5, 20, '#FBF6EF');
-      else if(def.family==='qwixx') icon = '<div class="tdots">' + def.rows.map(function(r){ return '<span style="background:'+r.color+'"></span>'; }).join('') + '</div>';
-      else if(def.family==='clever') icon = '<div class="tdots">' + def.sections.slice(0,5).map(function(s){ return '<span style="background:'+s.color+'"></span>'; }).join('') + '</div>';
-      tile.innerHTML = '<div class="tname">'+escapeHtml(def.label)+'</div>' +
-        '<div class="tsub">'+def.diceCount+' Würfel</div>' + icon;
+      tile.type = 'button';
+      var cls = def.family==='qwixx' ? 'k-qwixx' : def.family==='clever' ? 'k-clever' : (key==='extrem' ? 'k-extreme' : 'k-green');
+      tile.className = 'sp-card ' + cls;
+      if(SP_GLOW[key]) tile.style.setProperty('--glow', SP_GLOW[key]);
+      tile.innerHTML = '<div class="sp-art">'+spArt(key, def)+'</div>' +
+        '<div class="sp-name">'+escapeHtml(def.label)+'</div>' +
+        '<div class="sp-meta">'+def.diceCount+' Würfel · Spielblock</div>';
       tile.addEventListener('click', function(){
         state.game = key;
         state.phase = 'setup';
@@ -864,14 +963,10 @@
       tileGrid.appendChild(tile);
     });
     // Mordoku: eigenes Spiel auf einer eigenen Seite (mit Profilauswahl)
-    var mt = document.createElement('a');
-    mt.className = 'tile mordoku-fam';
-    mt.href = 'mordoku.html';
-    mt.style.textDecoration = 'none';
-    mt.innerHTML = '<div class="tname">MOR<b>D</b>OKU</div>' +
-      '<div class="tsub">Logikrätsel · Mordfall</div>' +
-      '<svg class="ticon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g fill="none" stroke="#EFE6D6" stroke-opacity=".5"><rect x="1" y="1" width="24" height="24" rx="2"/><path d="M9 1v24M17 1v24M1 9h24M1 17h24"/></g><circle cx="13" cy="13" r="3" fill="#E2574C"/></svg>';
-    tileGrid.appendChild(mt);
+    var pg = document.getElementById('puzzleGrid');
+    pg.innerHTML = '<a class="sp-card sp-feature" href="mordoku.html" aria-label="Mordoku öffnen">' +
+      '<div class="sp-txt"><span class="sp-badge">Neu</span><div class="sp-logo">MOR<b>D</b>OKU</div>' +
+      '<div class="sp-meta">Sudoku trifft Mordfall · mit Profilen</div></div>' + spPlan() + '</a>';
   }
 
   // ---------- Setup ----------
@@ -1778,6 +1873,7 @@
   // ===================================================================
   function renderAll(){
     applyTheme();
+    document.body.classList.toggle('on-picker', state.phase==='picker');
     backBtn.classList.toggle('hidden', state.phase==='picker');
     pickerView.classList.toggle('hidden', state.phase!=='picker');
     setupView.classList.toggle('hidden', state.phase!=='setup');
