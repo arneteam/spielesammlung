@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F3F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1311" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Zehntausend</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  :root{ --accent:#A66A12; --accent-soft:rgba(166,106,18,.13); }
+  @media (prefers-color-scheme: dark){ :root{ --accent:#D99A3A; --accent-ink:#1A1206; } }
+  .hero-turn{ padding:16px 16px 14px; }
+  .turn-head{ display:flex; align-items:center; gap:10px; }
+  .turn-head .k-av{ width:40px; height:40px; font-size:1.05rem; }
+  .turn-head .nm{ font-weight:700; font-size:1.08rem; line-height:1.15; }
+  .turn-head .nm small{ display:block; font-weight:500; color:var(--ink-2); font-size:.8rem; }
+  .turn-pts{ margin-left:auto; text-align:right; }
+  .turn-pts .v{ font-size:2.2rem; font-weight:800; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; color:var(--accent); }
+  .turn-pts .l{ font-size:.74rem; color:var(--ink-2); }
+  .groups{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; min-height:34px; }
+  .grp{ display:inline-flex; align-items:center; gap:3px; padding:4px 8px 4px 5px; border-radius:10px; background:var(--accent-soft); font-weight:700; font-size:.86rem; font-variant-numeric:tabular-nums; }
+  .grp .k-die{ width:20px; height:20px; }
+  .grp b{ margin-left:4px; color:var(--accent); }
+  .groups .empty{ color:var(--ink-3); font-size:.88rem; align-self:center; }
+  .left{ display:flex; align-items:center; gap:6px; margin-top:12px; color:var(--ink-2); font-size:.84rem; }
+  .left .pip{ width:14px; height:14px; border-radius:4px; background:var(--accent); }
+  .left .pip.off{ background:var(--line-2); }
+  .left .undo{ margin-left:auto; }
+
+  .pad{ margin-top:12px; padding:14px; }
+  .pad-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .pad-top .t{ font-weight:700; }
+  .pad-top .t small{ display:block; font-weight:500; color:var(--ink-2); font-size:.8rem; }
+  .faces{ display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
+  .face{ border:0; background:var(--card-2); border-radius:14px; padding:6px 2px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .face .k-die{ width:100%; max-width:46px; height:auto; }
+  .face small{ font-size:.66rem; color:var(--ink-2); font-weight:600; min-height:1em; }
+  .face:active{ transform:scale(.94); }
+  .face[disabled]{ opacity:.35; }
+  .rolled{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:10px 0 4px; }
+  .rolled button{ border:0; background:none; padding:2px; border-radius:14px; cursor:pointer; transition:transform .15s, opacity .15s; }
+  .rolled button .k-die{ width:52px; height:52px; }
+  .rolled button.picked{ opacity:.25; transform:scale(.9); }
+  .rolled.anim button .k-die{ animation:k-shake .45s ease-in-out; }
+  .sel{ display:flex; align-items:center; gap:8px; margin-top:12px; padding:10px 12px; border-radius:16px; background:var(--card-2); min-height:64px; }
+  .sel .dice{ display:flex; gap:4px; flex-wrap:wrap; flex:1; }
+  .sel .dice button{ border:0; background:none; padding:0; cursor:pointer; }
+  .sel .dice .k-die{ width:34px; height:34px; animation:k-pop .25s ease-out; }
+  .sel .ph{ color:var(--ink-3); font-size:.88rem; }
+  .sel .val{ text-align:right; font-weight:800; font-size:1.2rem; font-variant-numeric:tabular-nums; }
+  .sel .val small{ display:block; font-size:.72rem; font-weight:600; color:var(--ink-2); }
+  .sel .val.bad{ color:var(--bad); font-size:.8rem; max-width:150px; font-weight:600; }
+  .sel-acts{ display:flex; gap:8px; margin-top:10px; }
+  .sel-acts .k-btn{ flex:1; min-height:46px; }
+  .bust{ text-align:center; padding:10px; border-radius:14px; background:color-mix(in srgb, var(--bad) 12%, transparent); color:var(--bad); font-weight:700; margin-top:8px; }
+
+  .board{ margin-top:12px; }
+  .brow{ display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--line); }
+  .brow:last-child{ border-bottom:0; }
+  .brow .k-av{ width:30px; height:30px; font-size:.82rem; }
+  .brow .n{ flex:1; font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .brow .bar{ flex:1.2; height:8px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .brow .bar span{ display:block; height:100%; background:var(--accent); border-radius:4px; transition:width .4s; }
+  .brow .s{ width:64px; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .brow.cur{ background:var(--accent-soft); }
+  .final-note{ margin:10px 0 0; padding:10px 14px; border-radius:14px; background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:.9rem; text-align:center; }
+  .tbl{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.9rem; }
+  .tbl th, .tbl td{ padding:6px 4px; text-align:right; border-bottom:1px solid var(--line); }
+  .tbl th:first-child, .tbl td:first-child{ text-align:left; color:var(--ink-3); }
+  .tbl tfoot td{ font-weight:800; border-bottom:0; }
+  .tbl td.z{ color:var(--bad); }
+  .tblwrap{ overflow-x:auto; }
+  .numpad{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .numpad button{ min-height:56px; border-radius:14px; border:1px solid var(--line); background:var(--card-2); font-size:1.3rem; font-weight:700; cursor:pointer; }
+  .numdisp{ text-align:center; font-size:2.4rem; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<main class="k-main" id="app"></main>
+<div class="k-dock" id="dock" hidden><div class="k-dock-in" id="dockIn"></div></div>
+<script src="kit.js"></script>
+<script>
+(function(){
+  var st = K.store('sammlung.zehntausend');
+  var DEF_RULES = { street:1500, pairs:0, multi:'double', entry:0, target:10000, finalRound:true };
+  var S = st.get(null);
+  var top = K.top({ title:'Zehntausend', onMenu:menu });
+  function save(){ st.set(S); }
+  var GOLD = { fill:'#B87A1C', pip:'#FFFFFF', edge:'#8A5A10' };
+  function R(){ return (S && S.rules) || DEF_RULES; }
+
+  // ---------- Wertung einer Ablage (Würfel aus einem Wurf) ----------
+  function score(faces, rules){
+    if(!faces.length) return { v:0 };
+    var c = [0,0,0,0,0,0,0]; faces.forEach(function(f){ c[f]++; });
+    if(faces.length === 6 && c.slice(1).every(function(x){ return x===1; })) return { v:rules.street, name:'Straße' };
+    if(rules.pairs && faces.length === 6 && c.slice(1).filter(function(x){ return x===2; }).length === 3) return { v:rules.pairs, name:'Drei Paare' };
+    var v = 0;
+    for(var f=1; f<=6; f++){
+      var k = c[f]; if(!k) continue;
+      if(k >= 3){ var base = f===1 ? 1000 : f*100; v += rules.multi==='double' ? base * Math.pow(2, k-3) : base * (k-2); }
+      else if(f===1) v += 100*k;
+      else if(f===5) v += 50*k;
+      else return { v:null, why: f + 'er zählen nur ab drei gleichen' };
+    }
+    return { v:v };
+  }
+  function hasScore(faces, rules){
+    var c = [0,0,0,0,0,0,0]; faces.forEach(function(f){ c[f]++; });
+    if(c[1] || c[5]) return true;
+    for(var f=2; f<=6; f++) if(c[f] >= 3) return true;
+    if(faces.length===6 && c.slice(1).every(function(x){return x===1;})) return true;
+    if(rules.pairs && faces.length===6 && c.slice(1).filter(function(x){return x===2;}).length===3) return true;
+    return false;
+  }
+
+  // ---------- Setup ----------
+  var setupApi = null, draftRules = null;
+  function renderSetup(){
+    K.$('#dock').hidden = false;
+    draftRules = draftRules || JSON.parse(JSON.stringify((S && S.rules) || st2.get(DEF_RULES)));
+    K.$('#app').innerHTML = '<h1 class="k-h1">Zehntausend</h1><p class="k-lead">Mit 6 Würfeln Punkte sammeln. Wer zuerst ' + K.fmt(draftRules.target) + ' erreicht, gewinnt.</p>' +
+      '<div class="k-sec">Wer spielt mit?</div><div id="players"></div>' +
+      '<div class="k-sec">Hausregeln</div><div class="k-card k-pad" id="rulesBox" style="padding-top:4px;padding-bottom:4px"></div>';
+    setupApi = K.setup(K.$('#players'), { min:1, max:8 });
+    rulesBox(K.$('#rulesBox'), draftRules);
+    K.$('#dockIn').innerHTML = '<button class="k-btn pri block" id="go">Spiel starten</button>';
+    K.$('#go').onclick = function(){
+      var names = setupApi.names();
+      st2.set(draftRules);
+      S = { rules:draftRules, players:names.map(function(n){ return { name:n, turns:[] }; }), cur:0, turn:newTurn(), endAt:null, over:false };
+      draftRules = null; save(); render(); window.scrollTo(0,0);
+    };
+  }
+  var st2 = K.store('sammlung.zehntausend.regeln');
+  function rulesBox(el, r, onChange){
+    function chips(key, opts, fmt){ return '<div class="k-seg">' + opts.map(function(o){ return '<button class="k-chip'+(r[key]===o?' on':'')+'" data-k="'+key+'" data-v="'+o+'">'+fmt(o)+'</button>'; }).join('') + '</div>'; }
+    el.innerHTML =
+      '<div class="k-row" style="flex-wrap:wrap"><div class="lbl">Straße 1–6</div>' + chips('street',[1000,1500,2000,2500],K.fmt) + '</div>' +
+      '<div class="k-row" style="flex-wrap:wrap"><div class="lbl">Drei Paare</div>' + chips('pairs',[0,500,1000,1500],function(v){ return v ? K.fmt(v) : 'zählt nicht'; }) + '</div>' +
+      '<div class="k-row" style="flex-wrap:wrap"><div class="lbl">Vier und mehr gleiche<small>Fünf Vieren: verdoppeln 1.600, addieren 1.200</small></div>' + chips('multi',['double','add'],function(v){ return v==='double' ? 'verdoppeln' : 'addieren'; }) + '</div>' +
+      '<div class="k-row" style="flex-wrap:wrap"><div class="lbl">Einstieg<small>Mindestpunkte beim ersten Aufschreiben</small></div>' + chips('entry',[0,350,500,1000],function(v){ return v ? K.fmt(v) : 'keiner'; }) + '</div>' +
+      '<div class="k-row" style="flex-wrap:wrap"><div class="lbl">Ziel</div>' + chips('target',[5000,10000],K.fmt) + '</div>' +
+      '<div class="k-row"><div class="lbl">Letzte Runde für alle<small>Nach Erreichen des Ziels sind alle anderen noch einmal dran</small></div>' + chips('finalRound',[true,false],function(v){ return v ? 'Ja' : 'Nein'; }) + '</div>';
+    K.$$('.k-chip', el).forEach(function(b){ b.onclick = function(){
+      var k = b.dataset.k, v = b.dataset.v; r[k] = (v==='true') ? true : (v==='false') ? false : (isNaN(+v) ? v : +v);
+      rulesBox(el, r, onChange); if(onChange) onChange();
+    }; });
+  }
+
+  // ---------- Spiel ----------
+  function newTurn(){ return { groups:[], left:6, roll:null, picked:[], sel:[] }; }
+  function total(p){ return p.turns.reduce(function(a,b){ return a+b; },0); }
+  function turnSum(){ return S.turn.groups.reduce(function(a,g){ return a+g.v; },0); }
+  function render(){
+    if(!S){ renderSetup(); return; }
+    if(S.over){ renderWin(); return; }
+    var r = R(), p = S.players[S.cur], t = S.turn, tot = total(p), ts = turnSum();
+    var sel = t.roll ? t.picked.map(function(i){ return t.roll[i]; }) : t.sel;
+    var sc = score(sel, r);
+    var bust = t.roll && !hasScore(t.roll, r);
+    var maxT = Math.max.apply(null, S.players.map(total).concat([r.target]));
+    var html = '';
+    // Tabs
+    html += '<div class="k-tabs">' + S.players.map(function(q,i){ return '<button class="k-tab'+(i===S.cur?' on':'')+'" data-p="'+i+'">'+K.avatar(q.name,i)+K.esc(q.name)+' <b>'+K.fmt(total(q))+'</b></button>'; }).join('') + '</div>';
+    if(S.endAt != null) html += '<p class="final-note">Letzte Runde! ' + K.esc(S.players[S.endAt].name) + ' hat ' + K.fmt(r.target) + ' erreicht.</p>';
+    // Zug
+    html += '<div class="k-card hero-turn" style="margin-top:6px"><div class="turn-head">' + K.avatar(p.name, S.cur) + '<div class="nm">' + K.esc(p.name) + '<small>' + K.fmt(tot) + ' Punkte' + (tot===0 && r.entry ? ' · Einstieg ab ' + K.fmt(r.entry) : '') + '</small></div>' +
+      '<div class="turn-pts"><div class="v">' + K.fmt(ts) + '</div><div class="l">in diesem Zug</div></div></div>' +
+      '<div class="groups">' + (t.groups.length ? t.groups.map(function(g){ return '<span class="grp">' + g.f.map(function(f){ return K.die(f, GOLD, 20); }).join('') + '<b>+' + K.fmt(g.v) + '</b></span>'; }).join('') : '<span class="empty">Lege gewertete Würfel ab, dann summieren sich hier die Punkte.</span>') + '</div>' +
+      '<div class="left">' + [0,1,2,3,4,5].map(function(i){ return '<span class="pip' + (i < t.left ? '' : ' off') + '"></span>'; }).join('') + '<span>' + t.left + ' Würfel zum Werfen</span>' +
+      (t.groups.length ? '<button class="k-btn ghost undo" id="undoG" style="min-height:34px;padding:0 10px;font-size:.86rem">' + K.ICON.undo.replace('<svg','<svg width="16" height="16"') + ' zurück</button>' : '') + '</div></div>';
+    // Eingabe
+    html += '<div class="k-card pad"><div class="pad-top"><div class="t">' + (t.roll ? 'Wurf in der App' : 'Was legst du ab?') + '<small>' + (t.roll ? 'Tippe die Würfel an, die du ablegst' : 'Tippe die Augen der abgelegten Würfel') + '</small></div>' +
+      '<button class="k-btn" id="appRoll" style="min-height:40px;padding:0 12px;font-size:.88rem">' + K.ICON.dice.replace('<svg','<svg width="18" height="18"') + (t.roll ? ' Neu würfeln' : ' Würfeln') + '</button></div>';
+    if(t.roll){
+      html += '<div class="rolled' + (t.anim ? ' anim' : '') + '" id="rolled">' + t.roll.map(function(f,i){ return '<button data-r="'+i+'" class="'+(t.picked.indexOf(i)>=0?'picked':'')+'" aria-label="'+f+'">' + K.die(f, i, 52) + '</button>'; }).join('') + '</div>';
+      if(bust) html += '<div class="bust">Nichts dabei. Der Zug platzt.</div>';
+    } else {
+      html += '<div class="faces">' + [1,2,3,4,5,6].map(function(f){ var hint = f===1 ? '100' : f===5 ? '50' : '3×'; return '<button class="face" data-f="'+f+'"' + (sel.length >= t.left ? ' disabled' : '') + ' aria-label="'+f+' ablegen">' + K.die(f, GOLD, 46) + '<small>' + hint + '</small></button>'; }).join('') + '</div>';
+    }
+    html += '<div class="sel"><div class="dice">' + (sel.length ? sel.map(function(f,i){ return '<button data-s="'+i+'" aria-label="'+f+' entfernen">' + K.die(f, t.roll ? t.picked[i] : GOLD, 34) + '</button>'; }).join('') : '<span class="ph">Noch keine Würfel gewählt</span>') + '</div>' +
+      (sel.length ? (sc.v == null ? '<div class="val bad">' + K.esc(sc.why) + '</div>' : '<div class="val">+' + K.fmt(sc.v) + (sc.name ? '<small>' + sc.name + '</small>' : '') + '</div>') : '') + '</div>' +
+      '<div class="sel-acts"><button class="k-btn pri" id="lay"' + (sel.length && sc.v ? '' : ' disabled') + '>Ablegen' + (sc.v ? ' +' + K.fmt(sc.v) : '') + '</button></div>';
+    html += '<p style="text-align:center;margin:10px 0 0"><button class="k-btn ghost" id="manual" style="min-height:36px;font-size:.88rem">Punkte direkt eintippen</button></p></div>';
+    // Stand
+    html += '<div class="k-sec">Stand</div><div class="k-card board">' + S.players.map(function(q,i){ var tt = total(q); return '<div class="brow'+(i===S.cur?' cur':'')+'">' + K.avatar(q.name,i) + '<span class="n">' + K.esc(q.name) + '</span><span class="bar"><span style="width:' + Math.min(100, tt/maxT*100) + '%"></span></span><span class="s">' + K.fmt(tt) + '</span></div>'; }).join('') + '</div>';
+    K.$('#app').innerHTML = html;
+    t.anim = false;
+    var canWrite = ts > 0 && !(tot === 0 && ts < r.entry);
+    K.$('#dock').hidden = false;
+    K.$('#dockIn').innerHTML = '<button class="k-btn danger" id="bustBtn" style="flex:0 0 auto">Platzt</button><button class="k-btn pri" id="write"' + (canWrite ? '' : ' disabled') + '>' + (ts > 0 && tot===0 && ts < r.entry ? 'Einstieg erst ab ' + K.fmt(r.entry) : 'Aufschreiben' + (ts ? ' +' + K.fmt(ts) : '')) + '</button>';
+    wire();
+  }
+  function wire(){
+    var t = S.turn;
+    K.$$('.k-tab').forEach(function(b){ b.onclick = function(){ showTable(); }; });
+    K.$$('.face').forEach(function(b){ b.onclick = function(){ if(t.sel.length >= t.left) return; t.sel.push(+b.dataset.f); K.haptic(); save(); render(); }; });
+    K.$$('[data-s]').forEach(function(b){ b.onclick = function(){ var i = +b.dataset.s; if(t.roll) t.picked.splice(i,1); else t.sel.splice(i,1); save(); render(); }; });
+    K.$$('[data-r]').forEach(function(b){ b.onclick = function(){ var i = +b.dataset.r, k = t.picked.indexOf(i); if(k>=0) t.picked.splice(k,1); else t.picked.push(i); K.haptic(); save(); render(); }; });
+    K.$('#appRoll').onclick = function(){ t.roll = []; for(var i=0;i<t.left;i++) t.roll.push(1+Math.floor(Math.random()*6)); t.picked = []; t.sel = []; t.anim = true; K.haptic(12); save(); render(); };
+    K.$('#lay').onclick = function(){
+      var sel = t.roll ? t.picked.map(function(i){ return t.roll[i]; }) : t.sel, sc = score(sel, R());
+      if(!sc.v) return;
+      t.groups.push({ f:sel.slice().sort(), v:sc.v, lb:t.left }); t.left -= sel.length; t.roll = null; t.picked = []; t.sel = [];
+      if(t.left === 0){ t.left = 6; K.toast('Alle 6 gewertet: weiter mit allen Würfeln!'); }
+      K.haptic(10); save(); render();
+    };
+    var u = K.$('#undoG'); if(u) u.onclick = function(){ var g = t.groups.pop(); t.left = g.lb || 6; t.roll = null; t.picked = []; t.sel = []; save(); render(); };
+    K.$('#manual').onclick = manualEntry;
+    K.$('#bustBtn').onclick = function(){ endTurn(0); };
+    K.$('#write').onclick = function(){ endTurn(turnSum()); };
+  }
+  function endTurn(pts){
+    var r = R(), p = S.players[S.cur];
+    S.hist = S.hist || []; S.hist.push({ cur:S.cur, endAt:S.endAt, turn:S.turn });
+    p.turns.push(pts);
+    K.toast(pts ? p.name + ' schreibt ' + K.fmt(pts) + ' auf' : p.name + ': geplatzt, 0 Punkte');
+    if(S.endAt == null && total(p) >= r.target){
+      if(!r.finalRound || S.players.length === 1){ S.over = true; save(); render(); return; }
+      S.endAt = S.cur;
+    }
+    S.cur = (S.cur + 1) % S.players.length;
+    if(S.endAt != null && S.cur === S.endAt){ S.over = true; }
+    S.turn = newTurn(); save(); render(); window.scrollTo({ top:0, behavior:'smooth' });
+  }
+  function undoTurn(){
+    if(!S || !S.hist || !S.hist.length){ K.toast('Nichts zum Rückgängigmachen.'); return; }
+    var h = S.hist.pop(); S.cur = h.cur; S.endAt = h.endAt; S.over = false; S.players[S.cur].turns.pop(); S.turn = h.turn; save(); render();
+  }
+  function manualEntry(){
+    var v = '';
+    var s = K.sheet('<h2>Punkte eintippen</h2><p>Für den ganzen Zug, z. B. wenn ihr auf Papier gerechnet habt.</p><div class="numdisp" id="nd">0</div><div class="numpad">' +
+      ['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(function(k){ return '<button data-k="'+k+'">'+k+'</button>'; }).join('') +
+      '</div><div class="k-acts"><button class="k-btn pri block" id="nOk">Übernehmen</button></div>');
+    function upd(){ K.$('#nd', s.el).textContent = K.fmt(+v || 0); }
+    K.$$('[data-k]', s.el).forEach(function(b){ b.onclick = function(){ var k = b.dataset.k; if(k==='⌫') v = v.slice(0,-1); else if(v.length < 6) v += k; v = v.replace(/^0+/,''); upd(); }; });
+    K.$('#nOk', s.el).onclick = function(){ var n = +v || 0; if(n % 50){ K.toast('Punkte sind immer ein Vielfaches von 50.'); return; } S.turn.groups = n ? [{ f:[], v:n }] : []; S.turn.roll = null; S.turn.sel = []; S.turn.picked = []; s.close(true); save(); render(); };
+  }
+  function showTable(){
+    var n = Math.max.apply(null, S.players.map(function(p){ return p.turns.length; }).concat([1]));
+    var rows = '';
+    for(var i=0;i<n;i++) rows += '<tr><td>'+(i+1)+'</td>' + S.players.map(function(p){ var x = p.turns[i]; return '<td class="'+(x===0?'z':'')+'">'+(x==null?'':K.fmt(x))+'</td>'; }).join('') + '</tr>';
+    K.sheet('<h2>Tabelle</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>#</th>' + S.players.map(function(p,i){ return '<th>'+K.esc(p.name)+'</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td>Σ</td>' + S.players.map(function(p){ return '<td>'+K.fmt(total(p))+'</td>'; }).join('') + '</tr></tfoot></table></div>');
+  }
+  function renderWin(){
+    var ranked = S.players.map(function(p,i){ return { p:p, i:i, t:total(p) }; }).sort(function(a,b){ return b.t - a.t; });
+    var w = ranked[0];
+    K.$('#app').innerHTML = '<div class="k-card k-win" style="margin-top:14px">' + K.avatar(w.p.name, w.i) + '<h2>' + K.esc(w.p.name) + ' gewinnt!</h2><p style="color:var(--ink-2);margin:0">' + K.fmt(w.t) + ' Punkte</p></div>' +
+      '<div class="k-sec">Ergebnis</div><div class="k-card board">' + ranked.map(function(x,k){ return '<div class="brow">' + '<span style="width:22px;color:var(--ink-3);font-weight:700">' + (k+1) + '.</span>' + K.avatar(x.p.name,x.i) + '<span class="n">' + K.esc(x.p.name) + '</span><span class="s">' + K.fmt(x.t) + '</span></div>'; }).join('') + '</div>';
+    K.$('#dockIn').innerHTML = '<button class="k-btn" id="tbl" style="flex:0 0 auto">Tabelle</button><button class="k-btn pri" id="again">Neues Spiel</button>';
+    K.$('#tbl').onclick = showTable;
+    K.$('#again').onclick = function(){ var names = S.players.map(function(p){ return p.name; }), rules = S.rules; S = { rules:rules, players:names.map(function(n){ return { name:n, turns:[] }; }), cur:0, turn:newTurn(), endAt:null, over:false }; save(); render(); };
+  }
+  function rulesSheet(){
+    var r = R();
+    K.sheet('<h2>So geht Zehntausend</h2><p>Reihum würfelt jeder mit 6 Würfeln. Nach jedem Wurf musst du mindestens einen gewerteten Würfel ablegen. Mit den übrigen darfst du weiterwürfeln oder die Punkte aufschreiben.</p>' +
+      '<h3>Was zählt</h3><ul><li>Jede 1: 100, jede 5: 50</li><li>Drei gleiche: Augenzahl × 100, drei Einsen: 1.000</li><li>Vier und mehr gleiche: ' + (r.multi==='double' ? 'jeder weitere Würfel verdoppelt' : 'jeder weitere Würfel addiert den Drilling-Wert noch einmal') + '</li><li>Straße 1–6 in einem Wurf: ' + K.fmt(r.street) + '</li>' + (r.pairs ? '<li>Drei Paare in einem Wurf: ' + K.fmt(r.pairs) + '</li>' : '') + '</ul>' +
+      '<h3>Platzen</h3><p>Ist in einem Wurf nichts Wertbares dabei, sind alle Punkte dieses Zugs weg.</p><h3>Anschluss</h3><p>Hast du alle 6 Würfel gewertet, darfst du mit allen 6 weiterwürfeln.</p>' +
+      '<h3>In der App</h3><p>Tippe die Augen der Würfel, die du ablegst. Die App rechnet die Punkte. Oder würfle direkt in der App und tippe die Würfel an.</p><p style="font-size:.84rem">Hausregeln sind je nach Runde verschieden. Die wichtigsten stellst du im Menü unter „Hausregeln“ ein.</p>');
+  }
+  function rulesEdit(){
+    var r = JSON.parse(JSON.stringify(R()));
+    var s = K.sheet('<h2>Hausregeln</h2><div id="rb"></div><div class="k-acts"><button class="k-btn pri block" id="rOk">Übernehmen</button></div>');
+    rulesBox(K.$('#rb', s.el), r);
+    K.$('#rOk', s.el).onclick = function(){ if(S){ S.rules = r; save(); } st2.set(r); s.close(true); render(); };
+  }
+  function menu(){
+    var items = [{ label:'So geht’s', icon:'book', fn:rulesSheet }];
+    if(S){
+      items.push({ label:'Tabelle', icon:'trophy', fn:showTable });
+      items.push({ label:'Letzten Zug rückgängig', icon:'undo', fn:undoTurn });
+      items.push({ label:'Hausregeln', icon:'sliders', fn:rulesEdit });
+      items.push({ label:'Spieler ändern', icon:'users', fn:function(){ K.confirm('Spieler ändern?', 'Das laufende Spiel wird dabei beendet.', 'Zur Spielerauswahl', function(){ draftRules = JSON.parse(JSON.stringify(S.rules)); S = null; st.clear(); render(); }); } });
+      items.push({ label:'Neues Spiel', icon:'restart', danger:true, fn:function(){ K.confirm('Neues Spiel?', 'Alle Punkte dieses Spiels werden gelöscht.', 'Neues Spiel', function(){ var names = S.players.map(function(p){ return p.name; }), rules = S.rules; S = { rules:rules, players:names.map(function(n){ return { name:n, turns:[] }; }), cur:0, turn:newTurn(), endAt:null, over:false }; save(); render(); }, true); } });
+    }
+    K.menu(items);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+/* Spielesammlung: gemeinsame Basis für die Klassiker (Zehntausend, Würfelbingo, Schocken, Würfelbecher).
+   Mobil zuerst: große Tippflächen, Aktionen unten in Daumenreichweite, Safe-Area für iPhone. */
+:root{
+  --bg:#F3F4F0; --card:#FFFFFF; --card-2:#F6F7F3; --ink:#161A18; --ink-2:#5E6863; --ink-3:#98A19C;
+  --line:rgba(20,24,22,.09); --line-2:rgba(20,24,22,.16);
+  --shadow:0 1px 2px rgba(20,24,22,.05), 0 8px 24px rgba(20,24,22,.07);
+  --accent:#2F6F55; --accent-ink:#FFFFFF; --accent-soft:rgba(47,111,85,.12);
+  --good:#2F8A5B; --bad:#C2413A; --gold:#C99A2E;
+  --font:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  --mono:ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
+  --r:20px; --r-sm:14px;
+  --safe-b:env(safe-area-inset-bottom, 0px); --safe-t:env(safe-area-inset-top, 0px);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0F1311; --card:#1A201D; --card-2:#222925; --ink:#EEF1EC; --ink-2:#A1ABA5; --ink-3:#6E7872;
+    --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16); --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.3); }
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; }
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body{ background:var(--bg); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.4; min-height:100dvh;
+  padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); overscroll-behavior-y:contain; }
+button{ font:inherit; color:inherit; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+input{ font:inherit; color:inherit; }
+:focus-visible{ outline:3px solid #4C8DFF; outline-offset:2px; }
+[hidden]{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+/* ---------- Kopfzeile ---------- */
+.k-top{ position:sticky; top:0; z-index:30; background:color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(14px); backdrop-filter:saturate(1.6) blur(14px);
+  padding:calc(var(--safe-t) + 8px) 12px 8px; display:flex; align-items:center; gap:8px; border-bottom:1px solid transparent; transition:border-color .2s; }
+.k-top.scrolled{ border-bottom-color:var(--line); }
+.k-icon-btn{ width:40px; height:40px; border-radius:12px; border:0; background:transparent; display:grid; place-items:center; cursor:pointer; color:var(--ink); flex:0 0 auto; text-decoration:none; }
+.k-icon-btn:active{ background:var(--line); }
+.k-icon-btn svg{ width:22px; height:22px; }
+.k-title{ flex:1; min-width:0; font-weight:700; font-size:1.06rem; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.k-title small{ display:block; font-weight:500; font-size:.74rem; color:var(--ink-2); letter-spacing:0; }
+
+.k-main{ max-width:640px; margin:0 auto; padding:8px 16px calc(var(--safe-b) + 120px); }
+.k-h1{ font-size:clamp(1.9rem, 8vw, 2.4rem); font-weight:800; letter-spacing:-.035em; line-height:1.05; margin:10px 0 6px; }
+.k-lead{ color:var(--ink-2); margin:0 0 18px; }
+.k-sec{ font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); margin:22px 4px 8px; }
+
+.k-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); }
+.k-pad{ padding:16px; }
+
+/* ---------- Knöpfe ---------- */
+.k-btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:0 20px; border-radius:16px;
+  border:1px solid var(--line-2); background:var(--card); font-weight:650; font-size:1rem; cursor:pointer; transition:transform .1s, filter .15s, background .15s; }
+.k-btn:active{ transform:scale(.97); }
+.k-btn.pri{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.k-btn.ghost{ background:transparent; border-color:transparent; color:var(--ink-2); }
+.k-btn.danger{ color:var(--bad); }
+.k-btn.block{ width:100%; }
+.k-btn[disabled]{ opacity:.4; pointer-events:none; }
+.k-btn svg{ width:20px; height:20px; }
+
+/* Aktionsleiste unten (Daumenzone) */
+.k-dock{ position:fixed; left:0; right:0; bottom:0; z-index:25; padding:12px 16px calc(var(--safe-b) + 12px);
+  background:linear-gradient(to top, var(--bg) 70%, color-mix(in srgb, var(--bg) 0%, transparent)); }
+.k-dock-in{ max-width:640px; margin:0 auto; display:flex; gap:10px; }
+.k-dock-in > *{ flex:1; }
+
+/* ---------- Spieler ---------- */
+.k-players{ display:flex; flex-direction:column; gap:8px; }
+.k-prow{ display:flex; align-items:center; gap:10px; padding:8px 8px 8px 10px; background:var(--card); border:1px solid var(--line); border-radius:16px; }
+.k-av{ width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:.92rem; color:#fff; flex:0 0 auto; }
+.k-prow input{ flex:1; min-width:0; border:0; background:transparent; padding:8px 4px; font-size:1.02rem; outline:none; }
+.k-prow input::placeholder{ color:var(--ink-3); }
+.k-prow .k-icon-btn{ width:36px; height:36px; color:var(--ink-3); }
+.k-add{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px; border:1.5px dashed var(--line-2); border-radius:16px; background:transparent; color:var(--ink-2); font-weight:600; cursor:pointer; }
+
+/* Spieler-Tabs (wer ist dran) */
+.k-tabs{ display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:2px 16px 10px; margin:0 -16px; scroll-snap-type:x proximity; }
+.k-tabs::-webkit-scrollbar{ display:none; }
+.k-tab{ flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:6px 12px 6px 6px; border-radius:99px; border:1px solid var(--line-2); background:var(--card); cursor:pointer; scroll-snap-align:start; font-weight:600; font-size:.92rem; }
+.k-tab .k-av{ width:26px; height:26px; font-size:.74rem; }
+.k-tab b{ font-family:var(--mono); font-weight:600; font-size:.84rem; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.k-tab.on{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.k-tab.on b{ color:var(--bg); opacity:.8; }
+.k-tab.done:not(.on){ opacity:.55; }
+
+/* ---------- Würfel ---------- */
+.k-die{ display:block; }
+.k-dice-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+
+/* ---------- Bottom Sheet ---------- */
+.k-sheet-bg{ position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.38); opacity:0; transition:opacity .22s; }
+.k-sheet-bg.on{ opacity:1; }
+.k-sheet{ position:fixed; left:0; right:0; bottom:0; z-index:61; max-height:88dvh; overflow:auto; background:var(--card); border-radius:24px 24px 0 0;
+  padding:8px 18px calc(var(--safe-b) + 18px); transform:translateY(100%); transition:transform .28s cubic-bezier(.2,.8,.2,1); box-shadow:0 -10px 40px rgba(0,0,0,.2); }
+.k-sheet.on{ transform:none; }
+@media (min-width:700px){ .k-sheet{ left:50%; right:auto; width:560px; margin-left:-280px; } }
+.k-grab{ width:40px; height:5px; border-radius:3px; background:var(--line-2); margin:4px auto 12px; }
+.k-sheet h2{ font-size:1.25rem; letter-spacing:-.02em; margin:4px 0 12px; }
+.k-sheet h3{ font-size:.95rem; margin:18px 0 6px; }
+.k-sheet p, .k-sheet li{ color:var(--ink-2); font-size:.95rem; }
+.k-sheet ul{ padding-left:20px; margin:6px 0; }
+.k-sheet .k-acts{ display:flex; flex-direction:column; gap:8px; margin-top:16px; }
+.k-menu-item{ display:flex; align-items:center; gap:12px; width:100%; min-height:54px; padding:0 14px; border:0; border-radius:14px; background:var(--card-2); margin-bottom:8px; cursor:pointer; font-weight:600; text-align:left; }
+.k-menu-item svg{ width:22px; height:22px; color:var(--ink-2); }
+.k-menu-item.danger{ color:var(--bad); } .k-menu-item.danger svg{ color:var(--bad); }
+
+/* Auswahl-Chips */
+.k-seg{ display:flex; gap:6px; flex-wrap:wrap; }
+.k-chip{ min-height:42px; padding:0 14px; border-radius:12px; border:1px solid var(--line-2); background:var(--card); font-weight:600; cursor:pointer; font-variant-numeric:tabular-nums; }
+.k-chip.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.k-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+.k-row:last-child{ border-bottom:0; }
+.k-row .lbl{ font-weight:600; } .k-row .lbl small{ display:block; font-weight:400; color:var(--ink-2); font-size:.82rem; }
+
+/* Toast */
+.k-toast{ position:fixed; left:50%; top:calc(var(--safe-t) + 12px); z-index:80; transform:translate(-50%,-20px); opacity:0; pointer-events:none;
+  background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:99px; font-weight:600; font-size:.92rem; box-shadow:0 6px 20px rgba(0,0,0,.25); transition:opacity .2s, transform .2s; max-width:calc(100vw - 32px); text-align:center; }
+.k-toast.on{ opacity:1; transform:translate(-50%,0); }
+
+/* Siegerkarte */
+.k-win{ text-align:center; padding:26px 18px; }
+.k-win .k-av{ width:72px; height:72px; font-size:1.8rem; margin:0 auto 10px; box-shadow:0 0 0 6px color-mix(in srgb, var(--gold) 35%, transparent); }
+.k-win h2{ margin:0 0 4px; font-size:1.6rem; letter-spacing:-.03em; }
+.k-num{ font-variant-numeric:tabular-nums; }
+
+@keyframes k-pop{ 0%{ transform:scale(.6) rotate(-20deg); opacity:0; } 60%{ transform:scale(1.08) rotate(6deg); opacity:1; } 100%{ transform:none; } }
+@keyframes k-shake{ 0%,100%{ transform:none; } 20%{ transform:rotate(-14deg) translateY(-6px); } 40%{ transform:rotate(12deg) translateY(2px); } 60%{ transform:rotate(-8deg) translateY(-3px); } 80%{ transform:rotate(5deg); } }

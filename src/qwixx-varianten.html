@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F3F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1311" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Qwixx Varianten</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  :root{ --accent:#C7342E; --accent-soft:rgba(199,52,46,.1); --R:#C7342E; --Y:#E0A822; --G:#3E8F4C; --B:#2E6FB0; }
+  @media (prefers-color-scheme: dark){ :root{ --accent:#E0574B; --accent-ink:#1F0705; } }
+  .vgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .vcard{ text-align:left; border:1px solid var(--line); background:var(--card); border-radius:18px; padding:12px; cursor:pointer; display:flex; flex-direction:column; gap:6px; box-shadow:var(--shadow); color:var(--ink); }
+  .vcard:active{ transform:scale(.98); }
+  .vcard b{ font-size:.98rem; letter-spacing:-.01em; }
+  .vcard span{ font-size:.78rem; color:var(--ink-2); line-height:1.3; }
+  .vcard .mini{ display:flex; flex-direction:column; gap:2px; margin-bottom:2px; }
+  .vcard .mini i{ display:flex; gap:2px; }
+  .vcard .mini i s{ flex:1; height:7px; border-radius:2px; text-decoration:none; }
+  .vcard .est{ align-self:flex-start; font-size:.66rem; font-weight:700; color:#9A6A00; background:rgba(224,168,34,.18); padding:1px 6px; border-radius:6px; }
+  .sheet{ background:#FFFFFF; border-radius:18px; padding:8px 6px; box-shadow:var(--shadow); border:1px solid var(--line); color:#1B2420; }
+  @media (prefers-color-scheme: dark){ .sheet{ background:#F4F2EC; } }
+  .qrow{ --rc:var(--R); display:flex; align-items:center; gap:3px; padding:5px; margin:4px 2px; border-radius:11px; background:var(--rc); position:relative; }
+  .qcells{ display:flex; gap:3px; flex:1; min-width:0; }
+  .qc{ --cc:var(--rc); position:relative; flex:1 1 0; min-width:0; height:42px; padding:0; border:0; border-radius:7px; background:color-mix(in srgb, var(--cc) 16%, #fff); color:var(--cc); font-family:var(--mono); font-weight:800; font-size:clamp(.74rem, 3.5vw, 1rem); cursor:pointer; display:grid; place-items:center; font-variant-numeric:tabular-nums; }
+  .qc.seg{ box-shadow:inset 0 0 0 2px var(--cc); }
+  .qc.dead{ opacity:.35; }
+  .qc.x::after{ content:""; position:absolute; inset:4px; background:
+    linear-gradient(45deg, transparent 44%, #1B2420 44%, #1B2420 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #1B2420 44%, #1B2420 56%, transparent 56%); opacity:.9; }
+  .qc.x{ color:color-mix(in srgb, var(--cc) 55%, #fff); }
+  .qc.dbl{ font-size:clamp(.6rem, 2.8vw, .8rem); line-height:1; }
+  .qc.dbl .d{ display:flex; flex-direction:column; align-items:center; gap:0; }
+  .qc.dbl.x1::after{ content:""; position:absolute; inset:4px; background:linear-gradient(45deg, transparent 44%, #1B2420 44%, #1B2420 56%, transparent 56%); }
+  .qc.mark{ box-shadow:inset 0 0 0 2.5px #1B2420; }
+  .qc.stair{ box-shadow:inset 0 0 0 2.5px #1B2420; border-radius:50%; }
+  .qc.chain{ outline:2px dashed #1B2420; outline-offset:-4px; }
+  .qc .sym{ position:absolute; right:1px; top:1px; width:11px; height:11px; }
+  .qc .lk{ position:absolute; left:50%; bottom:-9px; transform:translateX(-50%); width:3px; height:12px; background:repeating-linear-gradient(#1B2420 0 3px, transparent 3px 5px); z-index:2; }
+  .qlock{ flex:0 0 auto; width:clamp(28px, 8vw, 38px); height:42px; border-radius:50%; border:0; background:color-mix(in srgb, var(--lc, var(--rc)) 16%, #fff); color:var(--lc, var(--rc)); display:grid; place-items:center; cursor:pointer; }
+  .qlock svg{ width:15px; height:15px; }
+  .qlock.own{ background:#1B2420; color:#fff; }
+  .qlock.other{ background:repeating-linear-gradient(45deg, #ddd 0 5px, #bbb 5px 10px); color:#555; }
+  .smalls{ display:flex; gap:3px; margin:-1px 8px 2px; padding-right:clamp(31px, 8.6vw, 41px); }
+  .smalls button{ flex:1 1 0; min-width:0; height:16px; border-radius:4px; border:1.5px solid color-mix(in srgb, var(--rc) 60%, #fff); background:#fff; padding:0; cursor:pointer; }
+  .smalls button.x{ background:#1B2420; border-color:#1B2420; }
+  .smalls button.dis{ opacity:.25; cursor:default; }
+  .brow{ display:flex; gap:3px; margin:-1px 8px; padding-right:clamp(31px, 8.6vw, 41px); }
+  .brow button{ flex:1 1 0; min-width:0; height:20px; border-radius:99px; border:1.5px dashed #8A8F8C; background:#fff; padding:0; cursor:pointer; font:700 .62rem var(--mono); color:#6B706D; }
+  .brow button.x{ background:#1B2420; color:#fff; border:1.5px solid #1B2420; }
+  .brow button.ok{ border-style:solid; border-color:#1B2420; color:#1B2420; }
+  .brow button.dead{ opacity:.25; }
+  .bar{ display:flex; gap:4px; flex-wrap:wrap; padding:8px 6px 2px; align-items:center; }
+  .bar span{ width:22px; height:22px; border-radius:6px; position:relative; box-shadow:inset 0 0 0 2px rgba(0,0,0,.12); }
+  .bar span.used::after{ content:"✕"; position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-weight:900; font-size:.8rem; }
+  .bar span.skip{ opacity:.25; }
+  .bar span.next{ outline:2px solid #1B2420; outline-offset:1px; }
+  .syms{ display:flex; gap:6px; flex-wrap:wrap; padding:8px 6px 2px; }
+  .syms div{ display:flex; align-items:center; gap:5px; padding:4px 8px; border-radius:10px; background:#F1F2EE; font-size:.74rem; color:#3A403D; }
+  .syms div.on{ background:#1B2420; color:#fff; }
+  .syms svg{ width:14px; height:14px; }
+  .stairrow{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px 2px; font-size:.84rem; }
+  .misses{ display:flex; align-items:center; gap:8px; padding:10px 8px 4px; }
+  .misses .l{ flex:1; font-size:.84rem; color:#3A403D; font-weight:600; }
+  .misses .l small{ display:block; font-weight:500; color:#6B706D; }
+  .misses button{ width:38px; height:38px; border-radius:9px; border:1.5px solid #C9CCC8; background:#fff; font-weight:800; color:#9AA09C; cursor:pointer; }
+  .misses button.x{ background:#C7342E; border-color:#C7342E; color:#fff; }
+  .breakdown{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .breakdown span{ padding:4px 9px; border-radius:9px; font-weight:700; font-size:.82rem; font-variant-numeric:tabular-nums; color:#fff; }
+  .info{ font-size:.84rem; color:var(--ink-2); margin:4px 2px 10px; }
+  .note{ font-size:.8rem; color:#9A6A00; background:rgba(224,168,34,.14); border-radius:12px; padding:8px 10px; margin:10px 0 0; }
+  .total{ display:flex; align-items:center; gap:10px; }
+  .total .t{ flex:1; }
+  .total .t small{ display:block; color:var(--ink-2); font-size:.74rem; font-weight:600; }
+  .total .t b{ font-size:1.7rem; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<main class="k-main" id="app"></main>
+<div class="k-dock" id="dock" hidden><div class="k-dock-in" id="dockIn"></div></div>
+<script src="kit.js"></script>
+<script>
+(function(){
+  var st = K.store('sammlung.qwixxvar');
+  var S = st.get(null);
+  var top = K.top({ title:'Qwixx Varianten', onMenu:menu });
+  function save(){ st.set(S); }
+  var CC = { R:'var(--R)', Y:'var(--Y)', G:'var(--G)', B:'var(--B)' };
+  var HEX = { R:'#C7342E', Y:'#E0A822', G:'#3E8F4C', B:'#2E6FB0' };
+  var CNAME = { R:'Rot', Y:'Gelb', G:'Grün', B:'Blau' };
+  var ASC = [2,3,4,5,6,7,8,9,10,11,12], DESC = ASC.slice().reverse();
+  function seg(nums, spec){ var out = [], k = 0; spec.forEach(function(s){ for(var i=0;i<s[1];i++) out.push({ n:nums[k++], c:s[0] }); }); return out; }
+  function plain(nums, c){ return nums.map(function(n){ return { n:n, c:c }; }); }
+  function std(){ return [ { band:'R', cells:plain(ASC,'R') }, { band:'Y', cells:plain(ASC,'Y') }, { band:'G', cells:plain(DESC,'G') }, { band:'B', cells:plain(DESC,'B') } ]; }
+  var SYM = {
+    circle:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',
+    diamond:'<svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+    square:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',
+    octagon:'<svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+    star:'<svg viewBox="0 0 24 24"><path d="M12 2l2.4 4.6 5-1.2-1.2 5 4.6 2.4-4.6 2.4 1.2 5-5-1.2L12 22l-2.4-4.6-5 1.2 1.2-5L1.2 12l4.6-2.4-1.2-5 5 1.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+  };
+  var SYM_TXT = { circle:'2 Kreuze in der schwächsten Reihe', diamond:'1 Kreuz in jeder Reihe', square:'Schwächste Reihe zählt doppelt', octagon:'+13 Punkte', star:'Fehlwürfe zählen nicht' };
+
+  // ---------- Varianten ----------
+  var V = {
+    gemA:{ name:'Gemixxt A', sub:'Farben gemixxt', desc:'Zahlen wie gewohnt, aber jede Reihe hat Farbabschnitte. Angekreuzt wird mit dem Würfel der Feldfarbe.', table:12,
+      rows:function(){ return [
+        { band:'R', cells:seg(ASC, [['Y',3],['B',3],['G',3],['R',2]]) },
+        { band:'Y', cells:seg(ASC, [['R',2],['G',4],['B',2],['Y',3]]) },
+        { band:'G', cells:seg(DESC, [['B',3],['Y',3],['R',3],['G',2]]) },
+        { band:'B', cells:seg(DESC, [['G',2],['R',4],['Y',2],['B',3]]) } ]; },
+      info:'Schließt jemand eine Reihe, fliegt der Würfel in der Farbe des Feldes ganz rechts raus.' },
+    gemB:{ name:'Gemixxt B', sub:'Zahlen gemixxt', desc:'Jede Reihe einfarbig, aber die Zahlen sind durcheinander. Geschlossen wird mit der Zahl ganz rechts.', table:12,
+      rows:function(){ return [
+        { band:'R', cells:plain([10,6,2,8,3,4,12,5,9,7,11],'R') },
+        { band:'Y', cells:plain([9,12,4,6,7,2,5,8,11,3,10],'Y') },
+        { band:'G', cells:plain([8,2,10,12,6,9,7,4,5,11,3],'G') },
+        { band:'B', cells:plain([5,7,11,9,12,3,8,10,2,6,4],'B') } ]; },
+      info:'Geschlossen wird Rot mit 11, Gelb mit 10, Grün mit 3, Blau mit 4.' },
+    big:{ name:'Big Points', sub:'2 Bonusreihen', desc:'Zwischen Rot/Gelb und Grün/Blau liegt je eine Bonusreihe. Ein Bonuskreuz zählt für beide Nachbarreihen.', table:15, rows:std, bonusRows:true,
+      info:'Bonusfeld ankreuzen, wenn die gleiche Zahl in einer Nachbarreihe schon angekreuzt ist und nochmal fällt. Von links nach rechts, Überspringen erlaubt. Bis 15 Kreuze pro Reihe zählen.' },
+    dblA:{ name:'Double A', sub:'Zusatzkästchen', desc:'Unter jeder Zahl ein kleines Kästchen. Fällt deine vorderste Zahl nochmal, gibt es ein zweites Kreuz.', table:16, rows:std, smalls:true,
+      info:'Das kleine Kästchen geht nur unter der aktuell vordersten angekreuzten Zahl einer Reihe. Bis 16 Kreuze pro Reihe zählen.' },
+    dblB:{ name:'Double B', sub:'Doppelfelder', desc:'Pro Reihe vier Doppelfelder. Ein Doppelfeld bringt sofort zwei Kreuze.', table:16,
+      rows:function(){ var r = std(); [1,3,7,9].forEach(function(i){ r[0].cells[i].dbl = 1; r[1].cells[i].dbl = 1; }); [2,4,6,8].forEach(function(i){ r[2].cells[i].dbl = 1; r[3].cells[i].dbl = 1; }); return r; },
+      info:'Doppelfelder: Rot und Gelb 3, 5, 9, 11. Grün und Blau 10, 8, 6, 4. Bis 16 Kreuze pro Reihe zählen.' },
+    conT:{ name:'Connected', sub:'Treppe', desc:'Eine Treppe aus umrandeten Feldern läuft über alle Reihen. Diese Felder zählen doppelt: in ihrer Reihe und als Treppe.', table:12,
+      rows:function(){ var r = std(), p = [1,2,3,2,1,0,1,2,3,2,1]; p.forEach(function(ri, ci){ r[ri].cells[ci].stair = 1; }); return r; },
+      info:'Die Treppe wird extra gewertet, wie eine eigene Reihe.' },
+    conK:{ name:'Connected', sub:'Kette', desc:'Je zwei übereinanderliegende Felder sind verkettet. Kreuzt du eins an, kreuzt du sofort auch das andere an.', table:12,
+      rows:function(){ var r = std(); [[4,0,1],[9,0,1],[1,1,2],[6,1,2],[3,2,3],[8,2,3]].forEach(function(c, k){ r[c[1]].cells[c[0]].chain = { r:c[2], i:c[0], k:k+1 }; r[c[2]].cells[c[0]].chain = { r:c[1], i:c[0], k:k+1 }; }); return r; },
+      info:'Das Partnerfeld darf auch links von deinem letzten Kreuz liegen. So lassen sich übersprungene Felder nachholen.' },
+    bonA:{ name:'Bonus A', sub:'Bonusleiste', desc:'Umrandete Felder lösen ein Kreuz in der Bonusleiste aus. Deren Farbe bringt ein Extrakreuz in dieser Reihe.', table:12, bar:['R','Y','G','B','G','R','B','Y','R','Y','B','G'],
+      rows:function(){ var r = std(); [1,4,7].forEach(function(i){ r[0].cells[i].mark = 1; }); [3,6,9].forEach(function(i){ r[1].cells[i].mark = 1; }); [1,5,8].forEach(function(i){ r[2].cells[i].mark = 1; }); [2,4,7].forEach(function(i){ r[3].cells[i].mark = 1; }); return r; },
+      info:'Das Extrakreuz kommt auf das nächste mögliche Feld der Reihe. Kettenreaktionen sind möglich. Ist eine Reihe geschlossen, werden ihre Felder in der Leiste übersprungen.' },
+    bonB:{ name:'Bonus B', sub:'Symbole', desc:'Fünf Symbole, je zweimal auf dem Blatt. Hast du beide Felder eines Symbols, bekommst du seinen Bonus.', table:12, est:true,
+      rows:function(){ var r = std(); var s = [[0,4,'octagon'],[0,6,'square'],[1,1,'star'],[1,5,'diamond'],[2,3,'circle'],[3,2,'square'],[2,6,'octagon'],[2,8,'star'],[3,5,'circle'],[3,8,'diamond']]; s.forEach(function(x){ r[x[0]].cells[x[1]].sym = x[2]; }); return r; },
+      info:'Die Positionen von 4 der 10 Symbole sind geschätzt (auf den Produktfotos nicht sichtbar).' }
+  };
+  var ORDER = ['gemA','gemB','big','dblA','dblB','conT','conK','bonA','bonB'];
+  function tri(n){ return n*(n+1)/2; }
+
+  // ---------- Zustand ----------
+  function fresh(vk){
+    var rows = V[vk].rows();
+    return { rows:rows.map(function(r){ return { x:r.cells.map(function(){ return 0; }), s:r.cells.map(function(){ return 0; }), lock:0 }; }),
+      br:[ASC.map(function(){ return 0; }), ASC.map(function(){ return 0; })], barPos:0, barUsed:[], syms:{}, miss:0, undo:[] };
+  }
+  function def(){ return V[S.v].rows(); }
+  function P(){ return S.players[S.cur]; }
+  function snap(){ var p = P(); var c = JSON.parse(JSON.stringify(p.sh)); delete c.undo; p.sh.undo.push(c); if(p.sh.undo.length > 40) p.sh.undo.shift(); }
+  function front(sh, r){ var f = -1; sh.rows[r].x.forEach(function(v,i){ if(v) f = i; }); return f; }
+  function closeCount(sh, r){ var row = sh.rows[r]; return row.x.reduce(function(a,b){ return a+b; },0) + row.s.reduce(function(a,b){ return a+b; },0); }
+  function rowCount(sh, r){
+    var n = closeCount(sh, r) + (sh.rows[r].lock === 1 ? 1 : 0);
+    if(V[S.v].bonusRows){ if(r <= 1) n += sh.br[0].reduce(function(a,b){ return a+b; },0); else n += sh.br[1].reduce(function(a,b){ return a+b; },0); }
+    return Math.min(n, V[S.v].table);
+  }
+  function locked(sh, r){ return sh.rows[r].lock !== 0; }
+  function scores(sh){
+    var d = def(), rs = d.map(function(_, r){ return tri(rowCount(sh, r)); });
+    var extra = 0, parts = [];
+    if(sh.syms.square){ var mi = 0; rs.forEach(function(v,i){ if(v < rs[mi]) mi = i; }); rs[mi] *= 2; }
+    d.forEach(function(row, r){ parts.push({ c:HEX[row.band], v:rs[r] }); });
+    if(S.v === 'conT'){ var sc = 0; d.forEach(function(row, r){ row.cells.forEach(function(c, i){ if(c.stair && sh.rows[r].x[i]) sc++; }); }); extra += tri(sc); parts.push({ c:'#1B2420', v:tri(sc), l:'Treppe' }); }
+    if(sh.syms.octagon){ extra += 13; parts.push({ c:'#7A5BA6', v:13, l:'+13' }); }
+    var miss = sh.syms.star ? 0 : sh.miss * 5;
+    return { total: rs.reduce(function(a,b){ return a+b; },0) + extra - miss, parts:parts, miss:miss };
+  }
+
+  // ---------- Regeln ----------
+  var msgs = [];
+  function canCross(sh, r, i){
+    var row = def()[r];
+    if(locked(sh, r)) return 'Reihe ist geschlossen';
+    if(sh.rows[r].x[i]) return 'Schon angekreuzt';
+    if(i <= front(sh, r)) return 'Nur rechts vom letzten Kreuz';
+    if(i === row.cells.length - 1 && closeCount(sh, r) < 5) return 'Zum Schließen brauchst du vorher 5 Kreuze';
+    return null;
+  }
+  function doCross(sh, r, i, forced){
+    var d = def(), cell = d[r].cells[i];
+    if(sh.rows[r].x[i] || locked(sh, r)) return;
+    sh.rows[r].x[i] = cell.dbl ? 2 : 1;
+    if(i === d[r].cells.length - 1){ sh.rows[r].lock = 1; msgs.push(CNAME[d[r].band] + ' geschlossen' + (S.v === 'gemA' ? ': der ' + CNAME[cell.c].toLowerCase() + 'e Würfel ist raus' : '')); }
+    if(cell.chain && !forced){ var c = cell.chain; if(!sh.rows[c.r].x[c.i] && !locked(sh, c.r)){ doCross(sh, c.r, c.i, true); msgs.push('Kette: ' + CNAME[d[c.r].band] + ' ' + d[c.r].cells[c.i].n + ' mit angekreuzt'); } }
+    if(cell.mark && V[S.v].bar) barStep(sh);
+    if(S.v === 'bonB') checkSyms(sh);
+  }
+  function nextPossible(sh, r){
+    var d = def()[r]; if(locked(sh, r)) return -1;
+    var i = front(sh, r) + 1; if(i >= d.cells.length) return -1;
+    if(i === d.cells.length - 1 && closeCount(sh, r) < 5) return -1;
+    return i;
+  }
+  function barStep(sh){
+    var bar = V[S.v].bar, d = def();
+    while(sh.barPos < bar.length){
+      var col = bar[sh.barPos], ri = d.findIndex(function(row){ return row.band === col; });
+      if(locked(sh, ri)){ sh.barUsed[sh.barPos] = 2; sh.barPos++; continue; }
+      sh.barUsed[sh.barPos] = 1; sh.barPos++;
+      var i = nextPossible(sh, ri);
+      if(i < 0){ msgs.push('Bonus ' + CNAME[col] + ' verfällt (kein Feld möglich)'); return; }
+      msgs.push('Bonusleiste: Extrakreuz in ' + CNAME[col] + ' auf der ' + d[ri].cells[i].n);
+      doCross(sh, ri, i, false); return;
+    }
+  }
+  function checkSyms(sh){
+    var d = def(), found = {};
+    d.forEach(function(row, r){ row.cells.forEach(function(c, i){ if(c.sym){ found[c.sym] = found[c.sym] || []; found[c.sym].push(!!sh.rows[r].x[i]); } }); });
+    Object.keys(found).forEach(function(k){
+      if(sh.syms[k] || !found[k].every(Boolean)) return;
+      sh.syms[k] = 1; msgs.push('Bonus aktiviert: ' + SYM_TXT[k]);
+      if(k === 'circle'){
+        var open = [0,1,2,3].filter(function(r){ return !locked(sh, r); });
+        if(open.length){ var r0 = open.reduce(function(a,b){ return closeCount(sh,b) < closeCount(sh,a) ? b : a; });
+          for(var t=0;t<2;t++){ var i = nextPossible(sh, r0); if(i >= 0) doCross(sh, r0, i, false); } msgs.push('2 Kreuze in ' + CNAME[d[r0].band]); }
+      }
+      if(k === 'diamond'){ [0,1,2,3].forEach(function(r){ var i = nextPossible(sh, r); if(i >= 0) doCross(sh, r, i, false); }); }
+    });
+  }
+
+  // ---------- Ansichten ----------
+  var setupApi, pickV = null;
+  function renderPick(){
+    var html = '<h1 class="k-h1">Qwixx Varianten</h1><p class="k-lead">Die Zusatzblöcke für Qwixx. Würfel und Grundregeln bleiben gleich, nur das Blatt ändert sich.</p><div class="vgrid">';
+    ORDER.forEach(function(k){
+      var v = V[k], rows = v.rows();
+      var mini = '<div class="mini">' + rows.map(function(r){ return '<i>' + r.cells.map(function(c){ return '<s style="background:' + HEX[c.c] + ';opacity:' + (c.dbl || c.mark || c.stair || c.chain || c.sym ? 1 : .45) + '"></s>'; }).join('') + '</i>'; }).join('') + '</div>';
+      html += '<button class="vcard" data-v="' + k + '">' + mini + '<b>' + v.name + ' · ' + v.sub + '</b><span>' + v.desc + '</span>' + (v.est ? '<em class="est">teilweise geschätzt</em>' : '') + '</button>';
+    });
+    html += '</div>';
+    K.$('#app').innerHTML = html; K.$('#dock').hidden = true;
+    K.$$('.vcard').forEach(function(b){ b.onclick = function(){ pickV = b.dataset.v; renderSetup(); window.scrollTo(0,0); }; });
+  }
+  function renderSetup(){
+    var v = V[pickV];
+    K.$('#app').innerHTML = '<h1 class="k-h1">' + v.name + '</h1><p class="k-lead">' + v.sub + '. ' + v.desc + '</p><div class="k-sec">Wer spielt mit?</div><div id="players"></div><p class="info" style="margin-top:14px">' + v.info + '</p>';
+    setupApi = K.setup(K.$('#players'), { min:1, max:5 });
+    K.$('#dock').hidden = false;
+    K.$('#dockIn').innerHTML = '<button class="k-btn" id="bk" style="flex:0 0 auto">Andere Variante</button><button class="k-btn pri" id="go">Los geht’s</button>';
+    K.$('#bk').onclick = function(){ pickV = null; renderPick(); };
+    K.$('#go').onclick = function(){ S = { v:pickV, players:setupApi.names().map(function(n){ return { name:n, sh:fresh(pickV) }; }), cur:0 }; save(); render(); window.scrollTo(0,0); };
+  }
+  function cellHTML(sh, r, i, cell, rowBand){
+    var x = sh.rows[r].x[i], cls = 'qc', inner = cell.n;
+    if(cell.c !== rowBand) cls += ' seg';
+    if(cell.dbl){ cls += ' dbl'; inner = '<span class="d"><span>' + cell.n + '</span><span>' + cell.n + '</span></span>'; }
+    if(x) cls += (cell.dbl ? ' x' : ' x');
+    if(cell.mark) cls += ' mark'; if(cell.stair) cls += ' stair'; if(cell.chain) cls += ' chain';
+    if(!x && (locked(sh, r) || i < front(sh, r))) cls += ' dead';
+    return '<button class="' + cls + '" style="--cc:' + CC[cell.c] + '" data-r="' + r + '" data-i="' + i + '" aria-label="' + CNAME[cell.c] + ' ' + cell.n + (x ? ' angekreuzt' : '') + '">' + inner +
+      (cell.sym ? '<span class="sym" style="color:#1B2420">' + SYM[cell.sym] + '</span>' : '') + (cell.chain && r < cell.chain.r ? '<span class="lk"></span>' : '') + '</button>';
+  }
+  function render(){
+    if(!S){ if(pickV) renderSetup(); else renderPick(); return; }
+    var v = V[S.v], d = def(), p = P(), sh = p.sh, sc = scores(sh);
+    top.setTitle(v.name, v.sub);
+    var html = '';
+    if(S.players.length > 1) html += '<div class="k-tabs">' + S.players.map(function(q,i){ return '<button class="k-tab' + (i===S.cur?' on':'') + '" data-p="' + i + '">' + K.avatar(q.name,i) + K.esc(q.name) + ' <b>' + scores(q.sh).total + '</b></button>'; }).join('') + '</div>';
+    html += '<p class="info">' + v.info + '</p><div class="sheet">';
+    d.forEach(function(row, r){
+      var last = row.cells[row.cells.length-1];
+      html += '<div class="qrow" style="--rc:' + CC[row.band] + '"><div class="qcells">' + row.cells.map(function(c, i){ return cellHTML(sh, r, i, c, row.band); }).join('') + '</div>' +
+        '<button class="qlock ' + (sh.rows[r].lock === 1 ? 'own' : sh.rows[r].lock === 2 ? 'other' : '') + '" data-lock="' + r + '" style="--lc:' + CC[last.c] + '" aria-label="Schloss ' + CNAME[row.band] + '"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></button></div>';
+      if(v.smalls){ var f = front(sh, r); html += '<div class="smalls" style="--rc:' + CC[row.band] + '">' + row.cells.map(function(c, i){ var ok = !locked(sh, r) && i === f && !sh.rows[r].s[i]; return '<button data-sr="' + r + '" data-si="' + i + '" class="' + (sh.rows[r].s[i] ? 'x' : ok ? '' : 'dis') + '" aria-label="Zusatzkästchen ' + c.n + '"></button>'; }).join('') + '</div>'; }
+      if(v.bonusRows && (r === 0 || r === 2)){
+        var bi = r === 0 ? 0 : 1, a = r, b = r + 1, lastB = -1; sh.br[bi].forEach(function(x,k){ if(x) lastB = k; });
+        html += '<div class="brow">' + row.cells.map(function(c, k){ var x = sh.br[bi][k], ok = !x && k > lastB && (sh.rows[a].x[k] || sh.rows[b].x[k]); return '<button data-bb="' + bi + '" data-bk="' + k + '" class="' + (x ? 'x' : ok ? 'ok' : (k <= lastB ? 'dead' : '')) + '" aria-label="Bonus ' + c.n + '">' + c.n + '</button>'; }).join('') + '</div>';
+      }
+    });
+    if(v.bar) html += '<div class="bar"><b style="font-size:.76rem;color:#3A403D;margin-right:4px">Bonusleiste</b>' + v.bar.map(function(c, k){ return '<span style="background:' + HEX[c] + '" class="' + (sh.barUsed[k] === 1 ? 'used' : sh.barUsed[k] === 2 ? 'skip' : (k === sh.barPos ? 'next' : '')) + '"></span>'; }).join('') + '</div>';
+    if(S.v === 'bonB') html += '<div class="syms">' + Object.keys(SYM).map(function(k){ return '<div class="' + (sh.syms[k] ? 'on' : '') + '">' + SYM[k] + SYM_TXT[k] + '</div>'; }).join('') + '</div>';
+    if(S.v === 'conT'){ var cnt = 0; d.forEach(function(row, r){ row.cells.forEach(function(c, i){ if(c.stair && sh.rows[r].x[i]) cnt++; }); }); html += '<div class="stairrow"><span>Treppe: <b>' + cnt + '</b> von 11 Feldern</span><b>' + tri(cnt) + ' Punkte</b></div>'; }
+    html += '<div class="misses"><div class="l">Fehlwürfe<small>' + (sh.syms.star ? 'zählen nicht (Bonus)' : 'je −5 Punkte') + '</small></div>' + [0,1,2,3].map(function(k){ return '<button data-m="' + k + '" class="' + (k < sh.miss ? 'x' : '') + '">✕</button>'; }).join('') + '</div></div>';
+    html += '<div class="breakdown">' + sc.parts.map(function(x){ return '<span style="background:' + x.c + '">' + (x.l ? x.l + ' ' : '') + x.v + '</span>'; }).join('') + (sc.miss ? '<span style="background:#6B706D">−' + sc.miss + '</span>' : '') + '</div>';
+    if(v.est) html += '<p class="note">Bei Bonus B sind 4 Symbolpositionen geschätzt. Weicht dein Block ab, kreuze einfach nach deinem Blatt an.</p>';
+    K.$('#app').innerHTML = html;
+    K.$('#dock').hidden = false;
+    K.$('#dockIn').innerHTML = '<div class="total"><button class="k-btn" id="undo" ' + (sh.undo.length ? '' : 'disabled') + ' aria-label="Rückgängig">' + K.ICON.undo + '</button><div class="t"><small>' + K.esc(p.name) + ' gesamt</small><b>' + sc.total + '</b></div></div>';
+    wire();
+  }
+  function act(fn){ snap(); msgs = []; fn(P().sh); save(); render(); if(msgs.length) K.toast(msgs.join(' · ')); K.haptic(); }
+  function wire(){
+    K.$$('[data-p]').forEach(function(b){ b.onclick = function(){ S.cur = +b.dataset.p; save(); render(); }; });
+    K.$$('.qc').forEach(function(b){ b.onclick = function(){
+      var r = +b.dataset.r, i = +b.dataset.i, sh = P().sh;
+      if(sh.rows[r].x[i]){ K.toast('Zum Zurücknehmen unten ↶ tippen'); return; }
+      var why = canCross(sh, r, i); if(why){ K.toast(why); return; }
+      act(function(sh){ doCross(sh, r, i, false); });
+    }; });
+    K.$$('[data-lock]').forEach(function(b){ b.onclick = function(){
+      var r = +b.dataset.lock, sh = P().sh;
+      if(sh.rows[r].lock === 1){ K.toast('Du hast die Reihe selbst geschlossen. Zum Zurücknehmen ↶ tippen.'); return; }
+      act(function(sh){ sh.rows[r].lock = sh.rows[r].lock === 2 ? 0 : 2; if(sh.rows[r].lock === 2) msgs.push('Reihe von jemand anderem geschlossen'); });
+    }; });
+    K.$$('[data-sr]').forEach(function(b){ b.onclick = function(){
+      var r = +b.dataset.sr, i = +b.dataset.si, sh = P().sh;
+      if(sh.rows[r].s[i] || locked(sh, r) || i !== front(sh, r)){ K.toast('Nur unter deiner vordersten Zahl'); return; }
+      act(function(sh){ sh.rows[r].s[i] = 1; });
+    }; });
+    K.$$('[data-bb]').forEach(function(b){ b.onclick = function(){
+      var bi = +b.dataset.bb, k = +b.dataset.bk, sh = P().sh, a = bi === 0 ? 0 : 2, lastB = -1; sh.br[bi].forEach(function(x,j){ if(x) lastB = j; });
+      if(sh.br[bi][k]) return;
+      if(k <= lastB){ K.toast('Übersprungene Bonusfelder gehen nicht mehr'); return; }
+      if(!(sh.rows[a].x[k] || sh.rows[a+1].x[k])){ K.toast('Erst die gleiche Zahl in einer Nachbarreihe ankreuzen'); return; }
+      act(function(sh){ sh.br[bi][k] = 1; });
+    }; });
+    K.$$('[data-m]').forEach(function(b){ b.onclick = function(){ var k = +b.dataset.m; act(function(sh){ sh.miss = k < sh.miss ? k : k + 1; }); }; });
+    var u = K.$('#undo'); if(u) u.onclick = function(){ var sh = P().sh; if(!sh.undo.length) return; var prev = sh.undo.pop(); prev.undo = sh.undo; P().sh = prev; save(); render(); };
+  }
+  function menu(){
+    var items = [{ label:'So geht’s', icon:'book', fn:function(){ var v = S ? V[S.v] : null; K.sheet('<h2>' + (v ? v.name + ' · ' + v.sub : 'Qwixx Varianten') + '</h2>' + (v ? '<p>' + v.desc + '</p><p>' + v.info + '</p>' : '') + '<h3>Grundregeln bleiben</h3><p>Der aktive Spieler würfelt mit allen 6 Würfeln. Alle dürfen die Summe der beiden weißen Würfel ankreuzen. Der aktive Spieler darf zusätzlich einen weißen mit einem Farbwürfel kombinieren. Kreuzt er nichts an, gibt es einen Fehlwurf.</p><p>Angekreuzt wird von links nach rechts. Ganz rechts schließen geht erst ab 5 Kreuzen in der Reihe. Das Spiel endet nach dem vierten Fehlwurf oder wenn zwei Reihen geschlossen sind.</p><h3>In der App</h3><p>Tippe die Felder an. Die App prüft die Reihenfolge, löst Boni und Ketten automatisch aus und rechnet mit. Hat jemand anderes eine Reihe geschlossen, tippst du auf das Schloss.</p>'); } }];
+    if(S){
+      items.push({ label:'Andere Variante', icon:'sliders', fn:function(){ K.confirm('Variante wechseln?', 'Das laufende Spiel wird beendet.', 'Variante wählen', function(){ S = null; pickV = null; st.clear(); render(); }); } });
+      items.push({ label:'Neues Spiel', icon:'restart', danger:true, fn:function(){ K.confirm('Neues Spiel?', 'Alle Blätter werden geleert.', 'Neues Spiel', function(){ S.players.forEach(function(p){ p.sh = fresh(S.v); }); S.cur = 0; save(); render(); }, true); } });
+    }
+    K.menu(items);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

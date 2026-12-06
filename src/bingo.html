@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F3F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1311" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Würfelbingo</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  :root{ --accent:#2E63C4; --accent-soft:rgba(46,99,196,.12); }
+  @media (prefers-color-scheme: dark){ :root{ --accent:#5B8FEA; --accent-ink:#0B1530; --accent-soft:rgba(91,143,234,.16); } }
+  .roundbar{ display:flex; align-items:center; gap:10px; margin:2px 0 10px; }
+  .roundbar .prog{ flex:1; height:6px; border-radius:3px; background:var(--line); overflow:hidden; }
+  .roundbar .prog span{ display:block; height:100%; background:var(--accent); transition:width .3s; }
+  .roundbar b{ font-size:.86rem; font-variant-numeric:tabular-nums; color:var(--ink-2); font-weight:600; }
+  .numcard{ display:flex; align-items:center; gap:14px; padding:14px 16px; }
+  .numbig{ width:64px; height:64px; border-radius:18px; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; font-size:2rem; font-weight:800; font-variant-numeric:tabular-nums; flex:0 0 auto; }
+  .numbig.empty{ background:var(--card-2); color:var(--ink-3); }
+  .numcard .txt{ flex:1; min-width:0; }
+  .numcard .txt b{ display:block; font-size:1.04rem; }
+  .numcard .txt span{ color:var(--ink-2); font-size:.86rem; }
+  .numcard .k-die{ width:34px; height:34px; }
+  .pick{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:12px; }
+  .pick button{ min-height:48px; border-radius:12px; border:1px solid var(--line-2); background:var(--card); font-weight:700; font-size:1.1rem; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .pick button.roll{ grid-column:span 2; background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-size:.95rem; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .pick button.roll svg{ width:18px; height:18px; }
+  .rolling .k-die{ animation:k-shake .45s ease-in-out; }
+
+  .gridwrap{ margin-top:12px; padding:12px; }
+  .diag{ display:flex; justify-content:space-between; margin:0 0 8px; }
+  .diag span{ font-size:.8rem; color:var(--ink-2); display:inline-flex; align-items:center; gap:6px; }
+  .diag b{ min-width:26px; height:24px; padding:0 7px; border-radius:8px; background:var(--card-2); display:inline-grid; place-items:center; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .diag b.hit{ background:var(--accent); color:var(--accent-ink); }
+  .grid{ display:grid; grid-template-columns:repeat(5, 1fr) 40px; gap:6px; }
+  .cell{ aspect-ratio:1; border-radius:12px; border:1.5px solid var(--line-2); background:var(--card-2); display:grid; place-items:center; font-size:clamp(1.2rem, 6vw, 1.6rem); font-weight:800; font-variant-numeric:tabular-nums; cursor:pointer; color:var(--ink); padding:0; transition:transform .12s, background .15s; }
+  .cell:active{ transform:scale(.94); }
+  .cell.free.can{ border-style:dashed; border-color:color-mix(in srgb, var(--accent) 55%, transparent); background:var(--accent-soft); }
+  .cell.filled{ background:var(--card); border-color:var(--line); cursor:default; }
+  .cell.just{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); animation:k-pop .3s ease-out; cursor:pointer; }
+  .cell.d{ box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--gold) 45%, transparent); }
+  .ls{ display:grid; place-items:center; font-size:.92rem; font-weight:700; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+  .ls.hit{ color:var(--accent); }
+  .ls small{ display:block; font-size:.56rem; font-weight:600; color:var(--ink-3); text-align:center; line-height:1.1; }
+  .gtotal{ display:grid; place-items:center; font-weight:800; font-size:.95rem; border-radius:10px; background:var(--ink); color:var(--bg); font-variant-numeric:tabular-nums; }
+  .legend{ display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:.9rem; }
+  .legend span:nth-child(even){ text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .res{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); cursor:pointer; background:none; border-left:0; border-right:0; border-top:0; width:100%; text-align:left; }
+  .res:last-child{ border-bottom:0; }
+  .res .n{ flex:1; font-weight:600; }
+  .res .s{ font-weight:800; font-variant-numeric:tabular-nums; }
+  .handoff{ text-align:center; padding:6px 0 0; color:var(--ink-2); font-size:.86rem; }
+</style>
+</head>
+<body>
+<main class="k-main" id="app"></main>
+<div class="k-dock" id="dock" hidden><div class="k-dock-in" id="dockIn"></div></div>
+<script src="kit.js"></script>
+<script>
+(function(){
+  var st = K.store('sammlung.bingo');
+  var S = st.get(null);
+  K.top({ title:'Würfelbingo', onMenu:menu });
+  function save(){ st.set(S); }
+  var DIAG1 = [0,6,12,18,24], DIAG2 = [4,8,12,16,20];
+
+  function line(nums){
+    if(nums.some(function(x){ return x == null; })) return null;
+    var c = {}; nums.forEach(function(n){ c[n] = (c[n]||0)+1; });
+    var k = Object.keys(c).map(function(x){ return c[x]; }).sort(function(a,b){ return b-a; });
+    var d = Object.keys(c).map(Number).sort(function(a,b){ return a-b; });
+    if(d.length === 5 && d[4]-d[0] === 4) return d.indexOf(7) >= 0 ? { v:8, n:'Straße mit 7' } : { v:12, n:'Straße ohne 7' };
+    var sig = k.join('');
+    return ({ '5':{v:10,n:'Fünfling'}, '41':{v:6,n:'Vierling'}, '32':{v:8,n:'Full House'}, '311':{v:3,n:'Drilling'}, '221':{v:3,n:'Zwei Paare'}, '2111':{v:1,n:'Paar'} })[sig] || { v:0, n:'nichts' };
+  }
+  function lines(g){
+    var rows = [], cols = [];
+    for(var i=0;i<5;i++){ rows.push(line(g.slice(i*5, i*5+5))); cols.push(line([0,1,2,3,4].map(function(r){ return g[r*5+i]; }))); }
+    var d1 = line(DIAG1.map(function(i){ return g[i]; })), d2 = line(DIAG2.map(function(i){ return g[i]; }));
+    var tot = rows.concat(cols).reduce(function(a,x){ return a + (x ? x.v : 0); },0) + (d1 ? d1.v*2 : 0) + (d2 ? d2.v*2 : 0);
+    return { rows:rows, cols:cols, d1:d1, d2:d2, total:tot };
+  }
+
+  // ---------- Setup ----------
+  var setupApi;
+  function renderSetup(){
+    K.$('#app').innerHTML = '<h1 class="k-h1">Würfelbingo</h1><p class="k-lead">Mit 2 Würfeln 25-mal werfen. Alle tragen die Augensumme in ihr 5×5-Raster ein. Am Ende zählen die Kombinationen in jeder Reihe, Spalte und Diagonale.</p><div class="k-sec">Wer spielt mit?</div><div id="players"></div>' +
+      '<div class="k-sec">Punkte</div><div class="k-card k-pad">' + legendHTML() + '</div>';
+    setupApi = K.setup(K.$('#players'), { min:1, max:8 });
+    K.$('#dock').hidden = false;
+    K.$('#dockIn').innerHTML = '<button class="k-btn pri block" id="go">Spiel starten</button>';
+    K.$('#go').onclick = function(){
+      var names = setupApi.names();
+      S = { players:names.map(function(n){ return { name:n, grid:Array(25).fill(null), last:null }; }), round:1, num:null, dice:null, cur:0, done:[] , over:false };
+      save(); render(); window.scrollTo(0,0);
+    };
+  }
+  function legendHTML(){
+    return '<div class="legend"><span>Paar (genau zwei gleiche)</span><span>1</span><span>Zwei Paare</span><span>3</span><span>Drilling</span><span>3</span><span>Vierling</span><span>6</span><span>Full House</span><span>8</span><span>Straße mit 7</span><span>8</span><span>Fünfling</span><span>10</span><span>Straße ohne 7</span><span>12</span></div><p style="color:var(--ink-2);font-size:.84rem;margin:10px 0 0">Diagonalen zählen doppelt. Eine Straße sind fünf aufeinanderfolgende Zahlen, die Reihenfolge ist egal.</p>';
+  }
+
+  // ---------- Spiel ----------
+  function render(){
+    if(!S){ renderSetup(); return; }
+    if(S.over){ renderEnd(); return; }
+    var p = S.players[S.cur], L = lines(p.grid), multi = S.players.length > 1;
+    var placedHere = S.done.indexOf(S.cur) >= 0;
+    var html = '<div class="roundbar"><div class="prog"><span style="width:' + ((S.round-1)/25*100) + '%"></span></div><b>Wurf ' + S.round + ' / 25</b></div>';
+    if(multi) html += '<div class="k-tabs">' + S.players.map(function(q,i){ return '<button class="k-tab' + (i===S.cur?' on':'') + (S.done.indexOf(i)>=0?' done':'') + '" data-p="'+i+'">' + K.avatar(q.name,i) + K.esc(q.name) + (S.done.indexOf(i)>=0 && S.num ? ' ✓' : '') + ' <b>' + lines(q.grid).total + '</b></button>'; }).join('') + '</div>';
+    // Zahl
+    html += '<div class="k-card numcard"><div class="numbig' + (S.num ? '' : ' empty') + '">' + (S.num || '?') + '</div><div class="txt">' +
+      (S.num ? '<b>' + (placedHere ? (multi ? K.esc(p.name) + ' hat gesetzt' : 'Gesetzt') : K.esc(p.name) + ', wohin mit der ' + S.num + '?') + '</b><span>' + (placedHere ? 'Tippe die Zahl nochmal an, um sie zu verschieben' : 'Tippe ein freies Feld an') + '</span>' : '<b>Was wurde gewürfelt?</b><span>Augensumme wählen oder in der App würfeln</span>') +
+      '</div>' + (S.dice ? '<div class="' + (S.anim ? 'rolling' : '') + '" style="display:flex;gap:4px">' + K.die(S.dice[0], 2, 34) + K.die(S.dice[1], 4, 34) + '</div>' : '') + '</div>';
+    if(!S.num){
+      html += '<div class="pick"><button class="roll" id="roll">' + K.ICON.dice + ' Würfeln</button>' + [2,3,4,5,6,7,8,9,10,11,12].map(function(n){ return '<button data-n="'+n+'">'+n+'</button>'; }).join('') + '</div>';
+    }
+    // Raster
+    html += '<div class="k-card gridwrap"><div class="diag"><span>↘ Diagonale ×2 <b class="' + (L.d1 && L.d1.v ? 'hit' : '') + '">' + (L.d1 ? L.d1.v*2 : '–') + '</b></span><span><b class="' + (L.d2 && L.d2.v ? 'hit' : '') + '">' + (L.d2 ? L.d2.v*2 : '–') + '</b> Diagonale ×2 ↙</span></div><div class="grid">';
+    for(var r=0;r<5;r++){
+      for(var c=0;c<5;c++){
+        var i = r*5+c, v = p.grid[i], isD = DIAG1.indexOf(i)>=0 || DIAG2.indexOf(i)>=0;
+        var just = placedHere && p.last === i;
+        var cls = 'cell' + (v==null ? ' free' + (S.num && !placedHere ? ' can' : '') : ' filled') + (just ? ' just' : '') + (isD ? ' d' : '');
+        html += '<button class="' + cls + '" data-c="' + i + '" aria-label="Feld ' + (r+1) + '-' + (c+1) + (v!=null ? ': ' + v : ' frei') + '">' + (v==null ? '' : v) + '</button>';
+      }
+      var rs = L.rows[r]; html += '<div class="ls' + (rs && rs.v ? ' hit' : '') + '">' + (rs ? rs.v : '') + (rs && rs.v ? '<small>' + rs.n.replace('Straße ','Str. ') + '</small>' : '') + '</div>';
+    }
+    for(var c2=0;c2<5;c2++){ var cs = L.cols[c2]; html += '<div class="ls' + (cs && cs.v ? ' hit' : '') + '" style="min-height:30px">' + (cs ? cs.v : '') + '</div>'; }
+    html += '<div class="gtotal">' + L.total + '</div></div></div>';
+    if(multi && S.num && placedHere){ var nx = nextOpen(); if(nx >= 0) html += '<p class="handoff">Als Nächstes: ' + K.esc(S.players[nx].name) + '</p>'; }
+    K.$('#app').innerHTML = html; S.anim = false;
+    // Dock
+    var allDone = S.num && S.done.length === S.players.length;
+    K.$('#dock').hidden = false;
+    if(!S.num) K.$('#dockIn').innerHTML = '<button class="k-btn block" id="undoR"' + (S.round > 1 ? '' : ' disabled') + '>' + K.ICON.undo + ' Letzten Wurf zurück</button>';
+    else if(!placedHere) K.$('#dockIn').innerHTML = '<button class="k-btn" id="chg" style="flex:0 0 auto">Zahl ändern</button><div style="display:grid;place-items:center;color:var(--ink-2);font-size:.9rem">Feld antippen</div>';
+    else if(!allDone) K.$('#dockIn').innerHTML = '<button class="k-btn pri block" id="next">Weiter an ' + K.esc(S.players[nextOpen()].name) + '</button>';
+    else K.$('#dockIn').innerHTML = '<button class="k-btn pri block" id="nr">' + (S.round === 25 ? 'Auswerten' : 'Nächster Wurf') + '</button>';
+    wire();
+  }
+  function nextOpen(){ for(var k=1;k<=S.players.length;k++){ var j = (S.cur + k) % S.players.length; if(S.done.indexOf(j) < 0) return j; } return -1; }
+  function wire(){
+    K.$$('[data-p]').forEach(function(b){ b.onclick = function(){ S.cur = +b.dataset.p; save(); render(); }; });
+    K.$$('[data-n]').forEach(function(b){ b.onclick = function(){ setNum(+b.dataset.n, null); }; });
+    var rl = K.$('#roll'); if(rl) rl.onclick = function(){ var a = 1+Math.floor(Math.random()*6), b = 1+Math.floor(Math.random()*6); S.anim = true; K.haptic(12); setNum(a+b, [a,b]); };
+    K.$$('.cell').forEach(function(b){ b.onclick = function(){
+      var i = +b.dataset.c, p = S.players[S.cur];
+      if(!S.num) return;
+      var placed = S.done.indexOf(S.cur) >= 0;
+      if(placed){ if(p.last === i){ p.grid[i] = null; p.last = null; S.done.splice(S.done.indexOf(S.cur),1); save(); render(); } return; }
+      if(p.grid[i] != null) return;
+      p.grid[i] = S.num; p.last = i; S.done.push(S.cur); K.haptic(10);
+      save(); render();
+    }; });
+    var ch = K.$('#chg'); if(ch) ch.onclick = function(){ if(S.done.length){ K.toast('Erst die gesetzten Zahlen zurücknehmen.'); return; } S.num = null; S.dice = null; save(); render(); };
+    var nx = K.$('#next'); if(nx) nx.onclick = function(){ S.cur = nextOpen(); save(); render(); window.scrollTo({top:0,behavior:'smooth'}); };
+    var nr = K.$('#nr'); if(nr) nr.onclick = nextRound;
+    var ur = K.$('#undoR'); if(ur) ur.onclick = undoRound;
+  }
+  function setNum(n, dice){ S.num = n; S.dice = dice; S.done = []; S.players.forEach(function(p){ p.last = null; }); save(); render(); }
+  function nextRound(){
+    S.hist = S.hist || []; S.hist.push({ num:S.num, dice:S.dice, last:S.players.map(function(p){ return p.last; }) });
+    if(S.round >= 25){ S.over = true; save(); render(); return; }
+    S.round++; S.num = null; S.dice = null; S.done = []; S.cur = 0; S.players.forEach(function(p){ p.last = null; });
+    save(); render(); window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function undoRound(){
+    if(!S.hist || !S.hist.length) return;
+    var h = S.hist.pop();
+    S.round--; S.num = h.num; S.dice = h.dice; S.done = []; S.over = false;
+    S.players.forEach(function(p,i){ p.last = h.last[i]; if(p.last != null) S.done.push(i); });
+    S.cur = 0; save(); render();
+  }
+  function renderEnd(){
+    var ranked = S.players.map(function(p,i){ return { p:p, i:i, t:lines(p.grid).total }; }).sort(function(a,b){ return b.t - a.t; });
+    var w = ranked[0], tie = ranked.length > 1 && ranked[1].t === w.t;
+    K.$('#app').innerHTML = '<div class="k-card k-win" style="margin-top:14px">' + K.avatar(w.p.name, w.i) + '<h2>' + (tie ? 'Unentschieden!' : K.esc(w.p.name) + ' gewinnt!') + '</h2><p style="color:var(--ink-2);margin:0">' + w.t + ' Punkte · ' + (w.t > 100 ? 'spektakulär!' : w.t > 80 ? 'super!' : 'gut gespielt') + '</p></div>' +
+      '<div class="k-sec">Ergebnis</div><div class="k-card">' + ranked.map(function(x,k){ return '<button class="res" data-v="' + x.i + '"><span style="width:22px;color:var(--ink-3);font-weight:700">' + (k+1) + '.</span>' + K.avatar(x.p.name, x.i) + '<span class="n">' + K.esc(x.p.name) + '</span><span class="s">' + x.t + '</span></button>'; }).join('') + '</div><p class="handoff">Antippen zeigt das Raster</p>';
+    K.$('#dock').hidden = false;
+    K.$('#dockIn').innerHTML = '<button class="k-btn pri block" id="again">Neues Spiel</button>';
+    K.$('#again').onclick = function(){ S.players.forEach(function(p){ p.grid = Array(25).fill(null); p.last = null; }); S.round = 1; S.num = null; S.dice = null; S.done = []; S.cur = 0; S.over = false; S.hist = []; save(); render(); };
+    K.$$('.res').forEach(function(b){ b.onclick = function(){ showGrid(+b.dataset.v); }; });
+  }
+  function showGrid(i){
+    var p = S.players[i], L = lines(p.grid), rows = '';
+    var lst = [];
+    L.rows.forEach(function(x,k){ lst.push(['Reihe ' + (k+1), x]); }); L.cols.forEach(function(x,k){ lst.push(['Spalte ' + (k+1), x]); });
+    var g = '<div class="grid" style="grid-template-columns:repeat(5,1fr)">' + p.grid.map(function(v,k){ return '<div class="cell filled' + (DIAG1.indexOf(k)>=0||DIAG2.indexOf(k)>=0 ? ' d' : '') + '" style="cursor:default">' + v + '</div>'; }).join('') + '</div>';
+    var br = lst.concat([['Diagonale ↘ ×2', L.d1, 2], ['Diagonale ↙ ×2', L.d2, 2]]).filter(function(x){ return x[1] && x[1].v; }).map(function(x){ return '<span>' + x[0] + ': ' + x[1].n + '</span><span>' + x[1].v*(x[2]||1) + '</span>'; }).join('');
+    K.sheet('<h2>' + K.esc(p.name) + ' · ' + L.total + ' Punkte</h2>' + g + '<div class="legend" style="margin-top:14px">' + (br || '<span>Keine Kombination</span><span>0</span>') + '</div>');
+  }
+  function menu(){
+    var items = [{ label:'So geht’s', icon:'book', fn:function(){ K.sheet('<h2>So geht Würfelbingo</h2><p>Einer würfelt mit 2 Würfeln, alle tragen die Augensumme in ein freies Feld ihres 5×5-Rasters ein. Nach 25 Würfen ist jedes Raster voll.</p><p>Dann zählen die Kombinationen in jeder der 5 Reihen, 5 Spalten und 2 Diagonalen. Wer die meisten Punkte hat, gewinnt.</p><h3>Punkte</h3>' + legendHTML() + '<h3>In der App</h3><p>Wählt die gewürfelte Summe oder würfelt in der App. Danach setzt jeder reihum seine Zahl. Die App rechnet laufend mit.</p>'); } }];
+    if(S){
+      if(S.players.length > 1 && !S.over) items.push({ label:'Raster ansehen', icon:'users', fn:function(){ K.menu(S.players.map(function(p,i){ return { label:p.name + ' · ' + lines(p.grid).total + ' Punkte', icon:'users', fn:function(){ showGrid(i); } }; })); } });
+      items.push({ label:'Spieler ändern', icon:'users', fn:function(){ K.confirm('Spieler ändern?', 'Das laufende Spiel wird dabei beendet.', 'Zur Spielerauswahl', function(){ S = null; st.clear(); render(); }); } });
+      items.push({ label:'Neues Spiel', icon:'restart', danger:true, fn:function(){ K.confirm('Neues Spiel?', 'Alle Raster werden geleert.', 'Neues Spiel', function(){ S.players.forEach(function(p){ p.grid = Array(25).fill(null); p.last = null; }); S.round = 1; S.num = null; S.dice = null; S.done = []; S.cur = 0; S.over = false; S.hist = []; save(); render(); }, true); } });
+    }
+    K.menu(items);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

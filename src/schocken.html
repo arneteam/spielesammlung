@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F3F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1311" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Schocken</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  :root{ --accent:#B3362C; --accent-soft:rgba(179,54,44,.11); --lid:#F1E4C3; --lid-2:#C9A86A; }
+  @media (prefers-color-scheme: dark){ :root{ --accent:#E0574B; --accent-ink:#1F0705; --accent-soft:rgba(224,87,75,.16); } }
+  .phase{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:4px 0 10px; }
+  .pill{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; background:var(--accent); color:var(--accent-ink); font-weight:700; font-size:.86rem; }
+  .pill.ghost{ background:var(--card); color:var(--ink-2); border:1px solid var(--line); }
+  .stock{ display:flex; align-items:center; gap:12px; padding:14px 16px; }
+  .stock .lids{ display:flex; flex-wrap:wrap; gap:3px; flex:1; }
+  .lid{ width:18px; height:18px; flex:0 0 auto; }
+  .stock .lids .lid{ width:15px; height:15px; }
+  .stock .lids{ gap:3px; }
+  .stock .cnt{ text-align:right; }
+  .stock .cnt b{ display:block; font-size:1.8rem; font-weight:800; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .stock .cnt span{ font-size:.76rem; color:var(--ink-2); }
+  .plist{ display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .pcard{ padding:12px 12px 12px 14px; }
+  .pcard.out{ opacity:.45; }
+  .ph{ display:flex; align-items:center; gap:10px; }
+  .ph .k-av{ width:34px; height:34px; }
+  .ph .nm{ flex:1; min-width:0; font-weight:700; }
+  .ph .nm small{ display:block; font-weight:500; font-size:.78rem; color:var(--ink-2); }
+  .ph .dk{ display:inline-flex; align-items:center; gap:4px; font-weight:800; font-variant-numeric:tabular-nums; font-size:1.05rem; }
+  .ph .dk .lid{ width:22px; height:22px; }
+  .throw{ display:flex; align-items:center; gap:8px; margin-top:10px; }
+  .throw .dice{ display:flex; gap:6px; }
+  .throw .dice button{ border:0; background:none; padding:0; cursor:pointer; border-radius:12px; }
+  .throw .dice .k-die{ width:46px; height:46px; }
+  .throw .dice.roll .k-die{ animation:k-shake .45s ease-in-out; }
+  .throw .rk{ flex:1; min-width:0; text-align:right; }
+  .throw .rk b{ display:block; font-size:1rem; }
+  .throw .rk span{ font-size:.78rem; color:var(--ink-2); }
+  .tools{ display:flex; align-items:center; gap:8px; margin-top:10px; }
+  .tools .k-seg .k-chip{ min-height:34px; padding:0 10px; font-size:.84rem; }
+  .tools .lbl{ font-size:.78rem; color:var(--ink-2); }
+  .tools .k-btn{ min-height:36px; padding:0 12px; font-size:.86rem; margin-left:auto; }
+  .tag{ display:inline-block; margin-left:6px; padding:1px 7px; border-radius:6px; font-size:.68rem; font-weight:800; vertical-align:2px; }
+  .tag.win{ background:color-mix(in srgb, var(--good) 18%, transparent); color:var(--good); }
+  .tag.lose{ background:var(--accent-soft); color:var(--accent); }
+  .facepick{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:8px 0 6px; }
+  .facepick button{ border:0; background:var(--card-2); border-radius:18px; padding:10px; cursor:pointer; display:grid; place-items:center; }
+  .facepick .k-die{ width:72px; height:72px; }
+  .res-big{ text-align:center; padding:4px 0 6px; }
+  .res-big .k-av{ width:60px; height:60px; font-size:1.5rem; margin:0 auto 8px; }
+  .res-big h2{ margin:0 0 4px; }
+  .res-big p{ margin:0; }
+  .transfer{ display:flex; align-items:center; justify-content:center; gap:10px; margin:14px 0 4px; font-weight:800; font-size:1.2rem; }
+  .transfer .lid{ width:30px; height:30px; }
+  .rank{ display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:.9rem; }
+  .rank span:nth-child(even){ text-align:right; color:var(--ink-2); }
+  .score{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .score .k-tab{ cursor:default; }
+</style>
+</head>
+<body>
+<main class="k-main" id="app"></main>
+<div class="k-dock" id="dock" hidden><div class="k-dock-in" id="dockIn"></div></div>
+<script src="kit.js"></script>
+<script>
+(function(){
+  var st = K.store('sammlung.schocken');
+  var S = st.get(null);
+  K.top({ title:'Schocken', onMenu:menu });
+  function save(){ st.set(S); }
+  var LID = '<svg class="lid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--lid)" stroke="var(--lid-2)" stroke-width="1.6"/><circle cx="12" cy="12" r="7" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".8"/><circle cx="12" cy="12" r="2.4" fill="var(--accent)" opacity=".8"/></svg>';
+  var LID_OFF = '<svg class="lid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="var(--line-2)" stroke-width="1.6" stroke-dasharray="3 3"/></svg>';
+  var PHASE = { h1:'1. Hälfte', h2:'2. Hälfte', final:'Finale' };
+
+  // ---------- Wertung ----------
+  function rank(d){
+    if(!d || d.some(function(x){ return !x; })) return null;
+    var s = d.slice().sort(function(a,b){ return b-a; }), a = s[0], b = s[1], c = s[2];
+    if(a===1 && b===1 && c===1) return { k:600, lid:13, n:'Schock aus', t:'Hälfte sofort verloren' };
+    if(b===1 && c===1) return { k:500+a, lid:a, n:'Schock ' + a, t:a + ' Deckel' };
+    if(a===b && b===c) return { k:400+a, lid:3, n:'General ' + a, t:'3 Deckel' };
+    if(a-b===1 && b-c===1) return { k:300+a, lid:2, n:'Straße ' + c + '-' + b + '-' + a, t:'2 Deckel' };
+    return { k:100 + a*0.1 + b*0.01 + c*0.001, lid:1, n:'' + a + b + c, t:'1 Deckel' };
+  }
+  function better(x, y){ // >0 wenn x besser als y (Gleichstand: weniger Würfe ist besser)
+    if(x.r.k !== y.r.k) return x.r.k > y.r.k ? 1 : -1;
+    if(x.n !== y.n) return x.n < y.n ? 1 : -1;
+    return 0;
+  }
+
+  // ---------- Setup ----------
+  var setupApi;
+  function renderSetup(){
+    K.$('#app').innerHTML = '<h1 class="k-h1">Schocken</h1><p class="k-lead">Die Kneipenrunde mit 3 Würfeln. Wer am Ende alle 13 Deckel hat, verliert die Hälfte. Zwei Hälften, bei Bedarf ein Finale.</p><div class="k-sec">Wer spielt mit?</div><div id="players"></div>' +
+      '<div class="k-sec">Rangfolge</div><div class="k-card k-pad">' + rankHTML() + '</div>';
+    setupApi = K.setup(K.$('#players'), { min:2, max:8 });
+    K.$('#dock').hidden = false;
+    K.$('#dockIn').innerHTML = '<button class="k-btn pri block" id="go">Spiel starten</button>';
+    K.$('#go').onclick = function(){
+      var names = setupApi.names();
+      S = { players:names.map(function(n){ return { name:n, lids:0 }; }), phase:'h1', stock:13, start:0, losers:[], entries:{}, over:false, log:[] };
+      save(); render(); window.scrollTo(0,0);
+    };
+  }
+  function rankHTML(){
+    return '<div class="rank"><span><b>Schock aus</b> 1-1-1</span><span>Hälfte verloren</span><span><b>Schock 6 bis 2</b> 1-1-X</span><span>X Deckel</span><span><b>General</b> drei gleiche</span><span>3 Deckel</span><span><b>Straße</b> z. B. 3-4-5</span><span>2 Deckel</span><span><b>Zahl</b> z. B. 6-5-3 = 653</span><span>1 Deckel</span></div><p style="color:var(--ink-2);font-size:.84rem;margin:10px 0 0">Bei gleichem Wurf gewinnt, wer weniger Würfe gebraucht hat. Die Regeln sind je nach Stammtisch verschieden, das hier ist die verbreitete Variante.</p>';
+  }
+
+  // ---------- Spiel ----------
+  function active(){
+    var ids = S.phase === 'final' ? S.losers.slice(0,2) : S.players.map(function(_,i){ return i; });
+    if(S.stock === 0) ids = ids.filter(function(i){ return S.players[i].lids > 0; });
+    // Reihenfolge ab Startspieler
+    var start = ids.indexOf(S.start); if(start < 0) start = 0;
+    return ids.slice(start).concat(ids.slice(0, start));
+  }
+  function entry(i){ return S.entries[i] || (S.entries[i] = { d:[0,0,0], n:1 }); }
+  function render(){
+    if(!S){ renderSetup(); return; }
+    if(S.over){ renderEnd(); return; }
+    var act = active();
+    var res = act.map(function(i){ return { i:i, r:rank(entry(i).d), n:entry(i).n }; });
+    var ready = res.every(function(x){ return x.r; });
+    var best = null, worst = null;
+    if(ready){ var s = res.slice().sort(better).reverse(); best = s[0]; worst = s[s.length-1]; }
+    var html = '<div class="phase"><span class="pill">' + PHASE[S.phase] + '</span><span class="pill ghost">' + (S.phase === 'final' ? K.esc(S.players[S.losers[0]].name) + ' gegen ' + K.esc(S.players[S.losers[1]].name) : S.losers.length ? K.esc(S.players[S.losers[0]].name) + ' verlor die 1. Hälfte' : (S.stock > 0 ? 'Deckel aus dem Stock' : 'Deckel wandern')) + '</span></div>';
+    html += '<div class="k-card stock"><div class="lids">' + Array.from({length:13}, function(_,k){ return k < S.stock ? LID : LID_OFF; }).join('') + '</div><div class="cnt"><b>' + S.stock + '</b><span>im Stock</span></div></div>';
+    if(S.stock === 0) html += '<p style="color:var(--ink-2);font-size:.86rem;margin:10px 4px 0">Der Stock ist leer. Jetzt spielen nur noch die mit Deckeln, und die Deckel wandern vom Gewinner zum Verlierer der Runde.</p>';
+    html += '<div class="plist">';
+    var actSet = {}; act.forEach(function(i){ actSet[i] = 1; });
+    var order = act.concat(S.players.map(function(_,i){ return i; }).filter(function(i){ return !actSet[i] && (S.phase !== 'final' || S.losers.indexOf(i) >= 0); }));
+    order.forEach(function(i, pos){
+      var p = S.players[i], e = entry(i), r = rank(e.d), isAct = !!actSet[i];
+      var tag = ready && best && worst && isAct ? (best.i === i ? '<span class="tag win">vorne</span>' : worst.i === i ? '<span class="tag lose">hinten</span>' : '') : '';
+      html += '<div class="k-card pcard' + (isAct ? '' : ' out') + '"><div class="ph">' + K.avatar(p.name, i) + '<div class="nm">' + K.esc(p.name) + tag + '<small>' + (isAct ? (pos === 0 ? 'fängt an' : (pos+1) + '. am Becher') : 'raus aus dieser Hälfte') + '</small></div><span class="dk">' + LID + p.lids + '</span></div>';
+      if(isAct){
+        html += '<div class="throw"><div class="dice' + (e.anim ? ' roll' : '') + '">' + e.d.map(function(v,k){ return '<button data-i="'+i+'" data-k="'+k+'" aria-label="Würfel ' + (k+1) + ' von ' + K.esc(p.name) + ': ' + (v || 'leer') + '">' + K.die(v, [0,0,0][k], 46) + '</button>'; }).join('') + '</div>' +
+          '<div class="rk">' + (r ? '<b>' + r.n + '</b><span>' + r.t + '</span>' : '<span>Würfel antippen</span>') + '</div></div>' +
+          '<div class="tools"><span class="lbl">Würfe</span><div class="k-seg">' + [1,2,3].map(function(n){ return '<button class="k-chip' + (e.n===n?' on':'') + '" data-n="'+n+'" data-i="'+i+'">'+n+'</button>'; }).join('') + '</div><button class="k-btn" data-roll="'+i+'">' + K.ICON.dice.replace('<svg','<svg width="16" height="16"') + ' Würfeln</button></div>';
+        e.anim = false;
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+    K.$('#app').innerHTML = html;
+    K.$('#dock').hidden = false;
+    K.$('#dockIn').innerHTML = '<button class="k-btn" id="clr" style="flex:0 0 auto">Leeren</button><button class="k-btn pri" id="eval"' + (ready ? '' : ' disabled') + '>Runde auswerten</button>';
+    wire(res, ready);
+  }
+  function wire(res, ready){
+    K.$$('.throw .dice button').forEach(function(b){ b.onclick = function(){ pickFace(+b.dataset.i, +b.dataset.k); }; });
+    K.$$('[data-n]').forEach(function(b){ b.onclick = function(){ entry(+b.dataset.i).n = +b.dataset.n; save(); render(); }; });
+    K.$$('[data-roll]').forEach(function(b){ b.onclick = function(){ var e = entry(+b.dataset.roll); var was = e.d.every(Boolean); e.d = [0,0,0].map(function(){ return 1+Math.floor(Math.random()*6); }); if(was) e.n = Math.min(3, e.n+1); e.anim = true; K.haptic(12); save(); render(); }; });
+    K.$('#clr').onclick = function(){ S.entries = {}; save(); render(); };
+    K.$('#eval').onclick = function(){ evaluate(res); };
+  }
+  function pickFace(i, k){
+    var s = K.sheet('<h2>' + K.esc(S.players[i].name) + ': Würfel ' + (k+1) + '</h2><div class="facepick">' + [1,2,3,4,5,6].map(function(v){ return '<button data-v="'+v+'">' + K.die(v, 0, 72) + '</button>'; }).join('') + '</div>');
+    K.$$('[data-v]', s.el).forEach(function(b){ b.onclick = function(){
+      var e = entry(i); e.d[k] = +b.dataset.v; save(); s.close(true); render();
+      var nk = e.d.indexOf(0); if(nk >= 0) setTimeout(function(){ pickFace(i, nk); }, 60);
+    }; });
+  }
+  function evaluate(res){
+    var s = res.slice().sort(better).reverse(), best = s[0], worstVal = s[s.length-1];
+    var tied = s.filter(function(x){ return better(x, worstVal) === 0; });
+    if(tied.length > 1){
+      var sh = K.sheet('<h2>Gleichstand hinten</h2><p>Gleicher Wurf, gleich viele Würfe. Wer verliert die Runde? (Meist der, der später geworfen hat.)</p><div class="k-acts">' + tied.map(function(x){ return '<button class="k-btn block" data-l="' + x.i + '">' + K.esc(S.players[x.i].name) + '</button>'; }).join('') + '</div>');
+      K.$$('[data-l]', sh.el).forEach(function(b){ b.onclick = function(){ sh.close(true); apply(best, +b.dataset.l); }; });
+      return;
+    }
+    apply(best, worstVal.i);
+  }
+  function apply(best, loser){
+    var w = S.players[best.i], l = S.players[loser], n, from;
+    S.log.push(JSON.parse(JSON.stringify({ players:S.players, stock:S.stock, start:S.start, phase:S.phase, losers:S.losers })));
+    if(best.r.k === 600){
+      n = 13; from = 'alle';
+      S.players.forEach(function(p){ p.lids = 0; }); S.stock = 0; l.lids = 13;
+    } else if(S.stock > 0){
+      n = Math.min(best.r.lid, S.stock); from = 'Stock'; S.stock -= n; l.lids += n;
+    } else {
+      n = Math.min(best.r.lid, w.lids); from = w.name; w.lids -= n; l.lids += n;
+    }
+    S.start = loser; S.entries = {};
+    var halfLost = l.lids === 13;
+    var html = '<div class="res-big">' + K.avatar(l.name, loser) + '<h2>' + K.esc(l.name) + ' verliert die Runde</h2><p style="color:var(--ink-2)">' + K.esc(w.name) + ' hat ' + best.r.n + '</p></div>' +
+      '<div class="transfer">' + LID + ' ' + n + ' Deckel ' + (from === 'Stock' ? 'aus dem Stock' : from === 'alle' ? 'auf einen Schlag' : 'von ' + K.esc(from)) + '</div>';
+    if(halfLost) html += '<p style="text-align:center;font-weight:700;color:var(--accent);margin-top:12px">' + K.esc(l.name) + ' hat alle 13 Deckel und verliert die ' + PHASE[S.phase] + '!</p>';
+    html += '<div class="k-acts"><button class="k-btn pri block" id="ok">' + (halfLost ? 'Weiter' : 'Nächste Runde') + '</button><button class="k-btn ghost block" id="undo">Rückgängig</button></div>';
+    save();
+    var sh = K.sheet(html, { locked:true });
+    K.$('#ok', sh.el).onclick = function(){ sh.close(true); if(halfLost) endHalf(loser); else render(); };
+    K.$('#undo', sh.el).onclick = function(){ sh.close(true); undo(); };
+    render();
+  }
+  function endHalf(loser){
+    if(S.phase === 'h1'){ S.losers = [loser]; S.phase = 'h2'; }
+    else if(S.phase === 'h2'){
+      if(S.losers[0] === loser){ S.over = true; S.gameLoser = loser; save(); render(); return; }
+      S.losers.push(loser); S.phase = 'final';
+    } else { S.over = true; S.gameLoser = loser; save(); render(); return; }
+    S.players.forEach(function(p){ p.lids = 0; }); S.stock = 13; S.start = loser; S.entries = {};
+    save(); render(); K.toast(PHASE[S.phase] + ' beginnt, ' + S.players[loser].name + ' fängt an');
+  }
+  function undo(){
+    var h = S.log.pop(); if(!h){ K.toast('Nichts zum Rückgängigmachen.'); return; }
+    S.players = h.players; S.stock = h.stock; S.start = h.start; S.phase = h.phase; S.losers = h.losers; S.over = false; S.entries = {};
+    save(); render();
+  }
+  function renderEnd(){
+    var l = S.players[S.gameLoser];
+    K.$('#app').innerHTML = '<div class="k-card k-win" style="margin-top:14px">' + K.avatar(l.name, S.gameLoser) + '<h2>' + K.esc(l.name) + ' hat verloren</h2><p style="color:var(--ink-2);margin:0">' + (S.losers.length === 1 ? 'Beide Hälften verloren.' : 'Im Finale unterlegen.') + ' Die nächste Runde geht auf ' + K.esc(l.name) + '.</p></div>';
+    K.$('#dock').hidden = false;
+    K.$('#dockIn').innerHTML = '<button class="k-btn" id="u" style="flex:0 0 auto">' + K.ICON.undo + '</button><button class="k-btn pri" id="again">Neues Spiel</button>';
+    K.$('#u').onclick = undo;
+    K.$('#again').onclick = function(){ S = { players:S.players.map(function(p){ return { name:p.name, lids:0 }; }), phase:'h1', stock:13, start:S.gameLoser, losers:[], entries:{}, over:false, log:[] }; save(); render(); };
+  }
+  function menu(){
+    var items = [{ label:'So geht’s', icon:'book', fn:function(){ K.sheet('<h2>So geht Schocken</h2><p>Reihum hat jeder bis zu drei Würfe mit 3 Würfeln. Wer anfängt, legt fest, wie viele Würfe die anderen höchstens haben. Einsen und Sechsen darf man liegen lassen und den Rest neu werfen.</p><p>Wer am schlechtesten geworfen hat, bekommt so viele Deckel, wie der beste Wurf wert ist. Erst kommen die Deckel aus dem Stock, danach wandern sie vom Gewinner zum Verlierer. Wer keine Deckel hat, ist dann raus aus der Hälfte.</p><p>Wer alle 13 Deckel hat, verliert die Hälfte. Verliert jemand beide Hälften, ist das Spiel vorbei. Sonst spielen die beiden Verlierer ein Finale.</p><h3>Rangfolge</h3>' + rankHTML()); } }];
+    if(S){
+      items.push({ label:'Letzte Runde rückgängig', icon:'undo', fn:undo });
+      items.push({ label:'Spieler ändern', icon:'users', fn:function(){ K.confirm('Spieler ändern?', 'Das laufende Spiel wird dabei beendet.', 'Zur Spielerauswahl', function(){ S = null; st.clear(); render(); }); } });
+      items.push({ label:'Neues Spiel', icon:'restart', danger:true, fn:function(){ K.confirm('Neues Spiel?', 'Alle Deckel gehen zurück in den Stock.', 'Neues Spiel', function(){ S = { players:S.players.map(function(p){ return { name:p.name, lids:0 }; }), phase:'h1', stock:13, start:0, losers:[], entries:{}, over:false, log:[] }; save(); render(); }, true); } });
+    }
+    K.menu(items);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

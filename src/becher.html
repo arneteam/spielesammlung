@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F3F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1311" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Würfelbecher</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  :root{ --accent:#1F4C3A; }
+  .tray{ position:relative; border-radius:28px; padding:22px 14px 18px; min-height:300px;
+    background:radial-gradient(130% 100% at 50% 0%, #2C6A50 0%, #1A4232 55%, #12301F 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.08), inset 0 -8px 30px rgba(0,0,0,.3), var(--shadow); color:#F6F3EC; overflow:hidden; }
+  .tray::before{ content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); background-size:6px 6px; pointer-events:none; }
+  .tray-dice{ position:relative; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px 10px; justify-items:center; align-items:center; min-height:190px; }
+  .tray-dice.n1{ grid-template-columns:1fr; } .tray-dice.n2{ grid-template-columns:repeat(2,1fr); } .tray-dice.n4{ grid-template-columns:repeat(2,1fr); }
+  .dbtn{ position:relative; border:0; background:none; padding:6px; border-radius:24px; cursor:pointer; transition:transform .18s cubic-bezier(.2,.8,.2,1); }
+  .dbtn .k-die{ width:clamp(64px, 21vw, 92px); height:auto; filter:drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+  .dbtn.held{ transform:translateY(-6px); }
+  .dbtn.held::after{ content:""; position:absolute; inset:0; border-radius:26px; box-shadow:0 0 0 3px #F4C531, 0 0 18px rgba(244,197,49,.55); }
+  .dbtn .lock{ position:absolute; right:0; top:0; width:24px; height:24px; border-radius:50%; background:#F4C531; color:#3B2C00; display:none; place-items:center; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+  .dbtn.held .lock{ display:grid; }
+  .dbtn.roll .k-die{ animation:k-shake .45s ease-in-out; }
+  .tray-sum{ position:relative; text-align:center; margin-top:14px; }
+  .tray-sum .big{ font-size:3rem; font-weight:800; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; }
+  .tray-sum .lbl{ font-size:.82rem; opacity:.7; margin-top:2px; }
+  .tray-sum .combo{ display:inline-block; margin-top:8px; padding:4px 12px; border-radius:99px; background:rgba(244,197,49,.18); color:#F4C531; font-weight:700; font-size:.88rem; min-height:1.6em; }
+  .tray-sum .combo:empty{ visibility:hidden; }
+  .hint{ text-align:center; color:var(--ink-2); font-size:.86rem; margin:12px 0 0; }
+  .countbar{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px; }
+  .countbar .k-seg{ flex-wrap:nowrap; }
+  .countbar .k-chip{ min-width:42px; padding:0; }
+  .hist{ display:flex; flex-direction:column; gap:6px; }
+  .hrow{ display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  .hrow .k-die{ width:24px; height:24px; }
+  .hrow .s{ margin-left:auto; font-weight:700; font-variant-numeric:tabular-nums; }
+  .hrow .t{ color:var(--ink-3); font-size:.78rem; width:44px; }
+  .pal{ display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin:6px 0 4px; }
+  .pal button{ border:0; background:none; padding:4px; border-radius:14px; cursor:pointer; }
+  .pal button.on{ box-shadow:0 0 0 3px var(--accent); }
+  .pal .k-die{ width:100%; height:auto; }
+  .setrow{ display:flex; align-items:center; gap:12px; margin-top:14px; }
+  .setrow .k-die{ width:44px; height:44px; }
+  .roll-btn{ min-height:60px; font-size:1.12rem; border-radius:18px; }
+</style>
+</head>
+<body>
+<main class="k-main">
+  <h1 class="k-h1">Würfelbecher</h1>
+  <p class="k-lead">Für unterwegs, falls ein Würfel fehlt. Tippe einen Würfel an, um ihn zu halten.</p>
+  <div class="tray">
+    <div class="tray-dice" id="dice"></div>
+    <div class="tray-sum"><div class="big" id="sum">–</div><div class="lbl">Summe</div><div class="combo" id="combo"></div></div>
+  </div>
+  <div class="countbar">
+    <span style="font-weight:600;color:var(--ink-2);font-size:.9rem">Würfel</span>
+    <div class="k-seg" id="count"></div>
+  </div>
+  <div class="k-sec">Letzte Würfe</div>
+  <div class="hist" id="hist"></div>
+  <p class="hint" id="histEmpty">Noch nicht gewürfelt.</p>
+</main>
+<div class="k-dock"><div class="k-dock-in">
+  <button class="k-btn ghost" id="free" style="flex:0 0 auto">Alle lösen</button>
+  <button class="k-btn pri roll-btn" id="roll">Würfeln</button>
+</div></div>
+<script src="kit.js"></script>
+<script>
+(function(){
+  var st = K.store('sammlung.becher');
+  var S = st.get(null) || {};
+  S.n = S.n || 6; S.vals = S.vals || [0,0,0,0,0,0]; S.held = S.held || [false,false,false,false,false,false];
+  S.cols = S.cols || [0,3,5,4,6,7]; // Weiß, Gelb, Blau, Grün, Orange, Lila (Palette)
+  S.hist = S.hist || [];
+  function save(){ st.set(S); }
+  function col(i){ return K.DIE_PALETTE[S.cols[i] % K.DIE_PALETTE.length]; }
+
+  K.top({ title:'Würfelbecher', onMenu:function(){
+    K.menu([
+      { label:'Würfelfarben anpassen', icon:'sliders', fn:editColors },
+      { label:'Verlauf löschen', icon:'restart', fn:function(){ S.hist = []; save(); drawHist(); } }
+    ]);
+  }});
+
+  function combo(v){
+    if(v.length < 2) return '';
+    var c = {}; v.forEach(function(x){ c[x] = (c[x]||0)+1; });
+    var counts = Object.keys(c).map(function(k){ return c[k]; }).sort(function(a,b){ return b-a; });
+    var s = v.slice().sort(), uniq = Object.keys(c).map(Number).sort(function(a,b){return a-b;});
+    var run = 1, best = 1; for(var i=1;i<uniq.length;i++){ run = uniq[i]===uniq[i-1]+1 ? run+1 : 1; best = Math.max(best, run); }
+    if(v.length===6 && best===6) return 'Große Straße 1–6';
+    if(counts[0]===v.length && v.length>=3) return v.length===5 ? 'Kniffel!' : (v.length+'er-Pasch');
+    if(counts[0]>=5) return 'Fünf gleiche';
+    if(counts[0]>=4) return 'Viererpasch';
+    if(counts[0]===3 && counts[1]>=2) return 'Full House';
+    if(best>=5) return 'Große Straße';
+    if(best>=4 && v.length>=4) return 'Kleine Straße';
+    if(counts[0]===3) return 'Drilling';
+    if(counts[0]===2 && counts[1]===2 && counts[2]===2) return 'Drei Paare';
+    if(counts[0]===2 && counts[1]===2) return 'Zwei Paare';
+    if(counts[0]===2) return v.length===2 ? 'Pasch' : 'Paar';
+    return '';
+  }
+  function draw(rolling){
+    var box = K.$('#dice'); box.className = 'tray-dice n' + S.n;
+    var html = '';
+    for(var i=0;i<S.n;i++){
+      html += '<button class="dbtn' + (S.held[i]?' held':'') + (rolling && !S.held[i] ? ' roll':'') + '" data-i="'+i+'" aria-label="'+col(i).name+'er Würfel '+(S.vals[i]||'nicht gewürfelt')+(S.held[i]?', gehalten':'')+'">' +
+        K.die(S.vals[i], col(i), 84) + '<span class="lock"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></span></button>';
+    }
+    box.innerHTML = html;
+    K.$$('.dbtn', box).forEach(function(b){ b.onclick = function(){ var i = +b.dataset.i; if(!S.vals[i]) return; S.held[i] = !S.held[i]; K.haptic(); save(); draw(); }; });
+    var v = S.vals.slice(0, S.n).filter(Boolean);
+    K.$('#sum').textContent = v.length === S.n ? v.reduce(function(a,b){return a+b;},0) : '–';
+    K.$('#combo').textContent = v.length === S.n ? combo(v) : '';
+    K.$('#free').disabled = !S.held.slice(0,S.n).some(Boolean);
+    K.$('#count').innerHTML = [1,2,3,4,5,6].map(function(n){ return '<button class="k-chip'+(n===S.n?' on':'')+'" data-n="'+n+'">'+n+'</button>'; }).join('');
+    K.$$('#count .k-chip').forEach(function(b){ b.onclick = function(){ S.n = +b.dataset.n; S.held = S.held.map(function(){return false;}); save(); draw(); }; });
+  }
+  function drawHist(){
+    K.$('#hist').innerHTML = S.hist.slice(0,8).map(function(h){
+      return '<div class="hrow"><span class="t">'+h.t+'</span>' + h.v.map(function(x,i){ return K.die(x, K.DIE_PALETTE[h.c[i]] || K.DIE_PALETTE[0], 24); }).join('') + '<span class="s">'+h.v.reduce(function(a,b){return a+b;},0)+'</span></div>';
+    }).join('');
+    K.$('#histEmpty').hidden = S.hist.length > 0;
+  }
+  var busy = false;
+  function roll(){
+    if(busy) return;
+    if(S.held.slice(0,S.n).every(Boolean)){ K.toast('Alle Würfel sind gehalten.'); return; }
+    busy = true; K.haptic(12);
+    var steps = 0;
+    var iv = setInterval(function(){
+      for(var i=0;i<S.n;i++) if(!S.held[i]) S.vals[i] = 1 + Math.floor(Math.random()*6);
+      draw(steps === 0); steps++;
+      if(steps > 6){
+        clearInterval(iv);
+        var a = new Uint32Array(6); (window.crypto||{}).getRandomValues ? crypto.getRandomValues(a) : null;
+        for(var j=0;j<S.n;j++) if(!S.held[j]) S.vals[j] = 1 + ((a[j] || Math.floor(Math.random()*1e9)) % 6);
+        var d = new Date();
+        S.hist.unshift({ t: String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'), v:S.vals.slice(0,S.n), c:S.cols.slice(0,S.n) });
+        S.hist = S.hist.slice(0, 30);
+        save(); draw(); drawHist(); busy = false; K.haptic(6);
+      }
+    }, 60);
+  }
+  function editColors(){
+    var sel = 0;
+    function body(){
+      var rows = ''; for(var i=0;i<6;i++) rows += '<button class="k-chip'+(i===sel?' on':'')+'" data-d="'+i+'" style="padding:4px;min-width:52px">'+K.die(i+1, col(i), 40)+'</button>';
+      return '<h2>Würfelfarben</h2><p>Stell die Farben so ein wie an deinem Schlüsselbund. Erst den Würfel wählen, dann die Farbe.</p>' +
+        '<div class="k-seg" style="justify-content:space-between">'+rows+'</div><div class="k-sec">Farbe</div><div class="pal">' +
+        K.DIE_PALETTE.map(function(p,k){ return '<button class="'+(S.cols[sel]===k?'on':'')+'" data-p="'+k+'" aria-label="'+p.name+'">'+K.die(3, p, 48)+'</button>'; }).join('') +
+        '</div><div class="k-acts"><button class="k-btn pri block" id="done">Fertig</button></div>';
+    }
+    var s = K.sheet(body());
+    function wire(){
+      K.$$('[data-d]', s.el).forEach(function(b){ b.onclick = function(){ sel = +b.dataset.d; s.el.innerHTML = '<div class="k-grab"></div>' + body(); wire(); }; });
+      K.$$('[data-p]', s.el).forEach(function(b){ b.onclick = function(){ S.cols[sel] = +b.dataset.p; save(); draw(); drawHist(); s.el.innerHTML = '<div class="k-grab"></div>' + body(); wire(); }; });
+      K.$('#done', s.el).onclick = function(){ s.close(); };
+    }
+    wire();
+  }
+  K.$('#roll').onclick = roll;
+  K.$('#free').onclick = function(){ S.held = S.held.map(function(){return false;}); save(); draw(); };
+  draw(); drawHist();
+})();
+</script>
+</body>
+</html>
